@@ -51,11 +51,12 @@
 ## 🚀 Key Features
 
 1. **Robust Multi-Layout PDF Ingestion**: Uses `pdfplumber` for layout-aware multi-column parsing, with automated fallback to `pypdf`, input sanitization, and detection of empty/scanned PDFs.
-2. **Schema-Guaranteed Extraction**: Leverages native Structured Outputs (JSON Schema) via Pydantic — eliminating brittle regex or free-text hallucination.
-3. **Transparent 1–10 Scoring & Explainability**: Calculates fit score, provides matched vs. missing skills breakdown, and generates a concise 2–3 sentence rationale.
-4. **Benchmark Evaluation Suite**: Includes a 7-case ground truth test dataset (`evaluation/dataset.json`) to quantify system accuracy against expected human verdicts.
-5. **Zero-Setup Persistence**: Lightweight SQLite database logs screening runs for historical auditability without external DB servers.
-6. **Built-in Interactive UI**: Clean, responsive web dashboard served at `http://localhost:8000/`.
+2. **🛡️ Blind Screening Mode (Bias Mitigation)**: Pre-screening PII redaction pass that strips candidate name, email, phone, address, and profile links before sending text to the LLM — ensuring evaluations are 100% merit-based on skills and experience rather than demographic identity markers.
+3. **Schema-Guaranteed Extraction**: Leverages native Structured Outputs (JSON Schema) via Pydantic — eliminating brittle regex or free-text hallucination.
+4. **Transparent 1–10 Scoring & Explainability**: Calculates fit score, provides matched vs. missing skills breakdown, and generates a concise 2–3 sentence rationale.
+5. **Benchmark Evaluation Suite**: Includes a 7-case ground truth test dataset (`evaluation/dataset.json`) to quantify system accuracy against expected human verdicts.
+6. **Zero-Setup Persistence**: Lightweight SQLite database logs screening runs for historical auditability without external DB servers.
+7. **Built-in Interactive UI**: Clean, responsive web dashboard served at `http://localhost:8000/`.
 
 ---
 
