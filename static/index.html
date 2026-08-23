@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Resume Screener | Unthinkable Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #131b2e;
+      --card-border: #1f2d4d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #60a5fa, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p {
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      font-size: 1rem;
+    }
+    .badge-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background: #1e293b;
+      color: #94a3b8;
+      margin-top: 0.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+    textarea {
+      width: 100%;
+      height: 180px;
+      background: #0d1424;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 0.75rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+    textarea:focus, input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .file-drop {
+      border: 2px dashed var(--card-border);
+      border-radius: 6px;
+      padding: 1.25rem;
+      text-align: center;
+      background: #0d1424;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      transition: all 0.2s;
+    }
+    .file-drop:hover {
+      border-color: var(--primary);
+    }
+    input[type="file"] { display: none; }
+
+    .sample-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: #60a5fa;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .sample-btn:hover {
+      background: rgba(96, 165, 250, 0.1);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.85rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 1rem;
+    }
+    .submit-btn:hover { background: var(--primary-hover); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Results Section */
+    #results-section { display: none; margin-top: 2rem; }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 1.5rem;
+    }
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .score-circle {
+      font-size: 2.2rem;
+      font-weight: 700;
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+    }
+    .verdict-tag {
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tag-shortlist { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+    .tag-reject { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+    .tag-borderline { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning); }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .skill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .skill-chip {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .chip-matched { background: var(--success-bg); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .chip-missing { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .info-block {
+      background: #0d1424;
+      padding: 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+    .info-block h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    /* History Table */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+    }
+    .history-table th, .history-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .history-table th { color: var(--text-muted); font-weight: 600; }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s ease-in-out infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Smart Resume Screener</h1>
+      <p>Transparent, Explainable Technical Hiring & Match Scoring Engine</p>
+      <span class="badge-pill">Unthinkable Solutions Assignment • FastAPI + LLM JSON Mode</span>
+    </header>
+
+    <div class="grid">
+      <!-- Resume Upload Card -->
+      <div class="card">
+        <h2>
+          <span>1. Candidate Resume</span>
+          <button class="sample-btn" onclick="loadSampleResume()">Load Sample Resume</button>
+        </h2>
+        <div class="file-drop" onclick="document.getElementById('file-input').click()">
+          <p id="file-label">📄 Click to select PDF / TXT resume</p>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">or paste raw text below</span>
+          <input type="file" id="file-input" accept=".pdf,.txt,.md" onchange="handleFileSelected(event)" />
+        </div>
+        <label for="resume-text">Resume Text (Optional if file selected)</label>
+        <textarea id="resume-text" placeholder="Paste resume text directly if not uploading a PDF..."></textarea>
+      </div>
+
+      <!-- Job Description Card -->
+      <div class="card">
+        <h2>
+          <span>2. Job Description</span>
+          <button class="sample-btn" onclick="loadSampleJD()">Load Sample Backend JD</button>
+        </h2>
+        <label for="jd-text">Job Requirements & Technical Stack</label>
+        <textarea id="jd-text" placeholder="Paste the job description and required qualifications here..."></textarea>
+
+        <button class="submit-btn" id="submit-btn" onclick="runScreening()">
+          Evaluate & Screen Candidate
+        </button>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-section" class="card">
+      <div class="result-header">
+        <div>
+          <h2 id="res-candidate-name">Candidate Name</h2>
+          <span style="color: var(--text-muted); font-size: 0.85rem;" id="res-job-title">Job Title</span>
+        </div>
+        <div class="score-box">
+          <div class="score-circle" id="res-score">8.5</div>
+          <div>
+            <div class="verdict-tag" id="res-verdict">Strong Fit</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;" id="res-shortlist-status">SHORTLISTED</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h4>Justification</h4>
+        <p id="res-justification">...</p>
+      </div>
+
+      <div class="info-block">
+        <h4>Experience & Seniority Fit</h4>
+        <p id="res-experience-fit">...</p>
+      </div>
+
+      <div class="skills-grid">
+        <div class="card" style="padding: 1rem; border-color: rgba(16, 185, 129, 0.3);">
+          <h3 style="font-size: 0.95rem; color: var(--success);">✓ Matched Skills</h3>
+          <div class="skill-list" id="res-matched-skills"></div>
+        </div>
+        <div class="card" style="padding: 1rem; border-color: rgba(239, 68, 68, 0.3);">
+          <h3 style="font-size: 0.95rem; color: var(--danger);">✗ Missing / Gap Skills</h3>
+          <div class="skill-list" id="res-missing-skills"></div>
+        </div>
+      </div>
+
+      <details style="margin-top: 1rem; cursor: pointer;">
+        <summary style="color: var(--primary); font-size: 0.85rem; font-weight: 600;">View Extracted JSON Schema</summary>
+        <pre id="res-json" style="background: #0d1424; padding: 1rem; border-radius: 6px; margin-top: 0.5rem; overflow-x: auto; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;"></pre>
+      </details>
+    </div>
+
+    <!-- History Section -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Recent Evaluations (SQLite Log)</h2>
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Score</th>
+            <th>Verdict</th>
+            <th>Shortlist</th>
+            <th>Matched Skills</th>
+            <th>Missing Skills</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody">
+          <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No evaluations recorded yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let selectedFile = null;
+
+    function handleFileSelected(event) {
+      const file = event.target.files[0];
+      if (file) {
+        selectedFile = file;
+        document.getElementById('file-label').textContent = `📄 Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      }
+    }
+
+    function loadSampleResume() {
+      document.getElementById('resume-text').value = 
+`Alex Rivera
+alex.rivera@email.com | (555) 234-5678 | San Francisco, CA
+
+SUMMARY
+Senior Backend Developer with 5 years experience architecting high-throughput REST APIs and microservices using Python, FastAPI, PostgreSQL, Redis, and Docker on AWS.
+
+WORK EXPERIENCE
+Senior Backend Engineer - CloudScale Tech (2021 - Present)
+• Designed and scaled FastAPI microservices handling 40,000 requests/sec with Redis caching.
+• Optimized PostgreSQL database queries and indexing, cutting response times by 35%.
+• Containerized core services with Docker and managed AWS ECS deployments.
+
+Backend Developer - DataFlow Labs (2019 - 2021)
+• Built RESTful APIs using Python and Flask.
+• Automated CI/CD pipelines using GitHub Actions and Docker.
+
+TECHNICAL SKILLS
+Languages: Python, SQL, Bash
+Frameworks & Tools: FastAPI, Flask, PostgreSQL, Redis, Docker, AWS ECS, Git
+
+EDUCATION
+B.S. in Computer Science - University of Michigan (2019)`;
+      selectedFile = null;
+      document.getElementById('file-label').textContent = '📄 Click to select PDF / TXT resume';
+    }
+
+    function loadSampleJD() {
+      document.getElementById('jd-text').value = 
+`Job Title: Senior Backend Engineer (Python / FastAPI)
+
+Requirements:
+- 4+ years of professional backend development with Python
+- Strong proficiency in FastAPI or Flask
+- Deep experience with relational databases (PostgreSQL) and caching layers (Redis)
+- Solid experience containerizing applications with Docker and deploying to AWS cloud
+- Strong understanding of API design principles, performance optimization, and CI/CD`;
+    }
+
+    async function runScreening() {
+      const jd = document.getElementById('jd-text').value.trim();
+      const resumeText = document.getElementById('resume-text').value.trim();
+      const btn = document.getElementById('submit-btn');
+
+      if (!jd) {
+        alert("Please enter or load a Job Description.");
+        return;
+      }
+      if (!selectedFile && !resumeText) {
+        alert("Please select a resume file or paste resume text.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Evaluating with LLM...`;
+
+      const formData = new FormData();
+      formData.append('job_description', jd);
+      if (selectedFile) {
+        formData.append('resume_file', selectedFile);
+      } else {
+        formData.append('resume_text', resumeText);
+      }
+
+      try {
+        const response = await fetch('/api/screen', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.detail || 'Evaluation failed.');
+        }
+
+        const data = await response.json();
+        renderResults(data);
+        loadHistory();
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Evaluate & Screen Candidate";
+      }
+    }
+
+    function renderResults(data) {
+      const sc = data.scoring;
+      const resSec = document.getElementById('results-section');
+      resSec.style.display = 'block';
+
+      document.getElementById('res-candidate-name').textContent = data.candidate_name || "Extracted Candidate";
+      document.getElementById('res-job-title').textContent = data.job_title_or_snippet;
+      document.getElementById('res-score').textContent = sc.match_score.toFixed(1);
+      document.getElementById('res-verdict').textContent = sc.verdict;
+      document.getElementById('res-justification').textContent = sc.justification;
+      document.getElementById('res-experience-fit').textContent = sc.experience_fit_summary;
+
+      const vEl = document.getElementById('res-verdict');
+      const sEl = document.getElementById('res-shortlist-status');
+      if (sc.is_shortlisted) {
+        vEl.className = 'verdict-tag tag-shortlist';
+        sEl.textContent = '✓ SHORTLIST CANDIDATE';
+        sEl.style.color = 'var(--success)';
+      } else if (sc.match_score < 5.5) {
+        vEl.className = 'verdict-tag tag-reject';
+        sEl.textContent = '✗ DO NOT SHORTLIST';
+        sEl.style.color = 'var(--danger)';
+      } else {
+        vEl.className = 'verdict-tag tag-borderline';
+        sEl.textContent = '⚠ BORDERLINE CANDIDATE';
+        sEl.style.color = 'var(--warning)';
+      }
+
+      // Matched Skills
+      const matchedContainer = document.getElementById('res-matched-skills');
+      matchedContainer.innerHTML = '';
+      if (sc.matched_skills && sc.matched_skills.length > 0) {
+        sc.matched_skills.forEach(skill => {
+          const chip = document.createElement('span');
+          chip.className = 'skill-chip chip-matched';
+          chip.textContent = skill;
+          matchedContainer.appendChild(chip);
+        });
+      } else {
+        matchedContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 0.8rem;">None detected</span>';
+      }
+
+      // Missing Skills
+      const missingContainer = document.getElementById('res-missing-skills');
+      missingContainer.innerHTML = '';
+      if (sc.missing_skills && sc.missing_skills.length > 0) {
+        sc.missing_skills.forEach(skill => {
+          const chip = document.createElement('span');
+          chip.className = 'skill-chip chip-missing';
+          chip.textContent = skill;
+          missingContainer.appendChild(chip);
+        });
+      } else {
+        missingContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 0.8rem;">No critical gaps</span>';
+      }
+
+      // Structured JSON
+      document.getElementById('res-json').textContent = JSON.stringify(data.structured_resume, null, 2);
+
+      resSec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/history');
+        if (!res.ok) return;
+        const data = await res.json();
+        const tbody = document.getElementById('history-tbody');
+        if (!data || data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No evaluations recorded yet</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data.map(item => `
+          <tr>
+            <td><strong>${item.candidate_name}</strong></td>
+            <td><strong>${item.match_score}</strong>/10</td>
+            <td><span class="verdict-tag ${item.is_shortlisted ? 'tag-shortlist' : 'tag-reject'}" style="font-size: 0.7rem;">${item.verdict}</span></td>
+            <td>${item.is_shortlisted ? '✅ Yes' : '❌ No'}</td>
+            <td>${item.matched_skills.slice(0, 3).join(', ') || '-'}</td>
+            <td>${item.missing_skills.slice(0, 3).join(', ') || '-'}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error("Failed to load history:", e);
+      }
+    }
+
+    // Load initial history on page load
+    loadHistory();
+  </script>
+</body>
+</html>
