@@ -1,17 +1,18 @@
 """Fit Scoring Engine.
 
-Compares structured resume data against a job description (JD) using an LLM.
+Compares structured resume data against a job description (JD) using an LLM or deterministic rubric.
 Returns an explainable, structured scoring evaluation including:
 - Match score (1.0 to 10.0)
 - Matched skills list
 - Missing / gap skills list
-- Experience fit summary
-- Concise justification
+- Seniority & experience fit summary
+- Concise justification citing specific skills
 """
 
+import re
 import json
 import logging
-from typing import Optional
+from typing import Optional, List
 from openai import OpenAI
 from google import genai
 from google.genai import types
@@ -30,12 +31,12 @@ Scoring Rubric (1.0 to 10.0 scale):
 - 7.0 – 8.9 (Strong Fit / Shortlist): Matches all core/critical technical skills; minor gaps in non-essential nice-to-haves.
 - 5.0 – 6.9 (Moderate / Borderline Fit): Partial skill overlap (e.g. knows some frontend but lacks key backend/cloud requirements, or experience level is slightly mismatched).
 - 3.0 – 4.9 (Weak Fit): Substantial gaps in core stack (e.g. Python dev applying for C++ Embedded role, or fresh graduate applying for Lead Architect).
-- 1.0 – 2.9 (Irrelevant / Low Fit): Completely different domain or zero overlap with requirements.
+- 1.0 – 2.9 (Irrelevant / Low Fit): Completely different domain or zero overlap with requirements (e.g. chef, retail, non-tech applying for software engineering).
 
 Evaluation Instructions:
 1. Objectively identify which JD requirements are met (`matched_skills`) and which critical requirements are missing or weak (`missing_skills`).
-2. Evaluate experience depth and seniority level alignment in `experience_fit_summary`.
-3. Provide a clear, unbiased 2-3 sentence `justification` explaining why the score was awarded.
+2. Evaluate experience depth and seniority level alignment in `experience_fit_summary`. If the role requires Senior (4+ years) and the candidate has < 1 year, heavily penalize the score even if keywords match.
+3. Provide a clear, unbiased 2-3 sentence `justification` explicitly mentioning the overlapping and missing skills that justified the score.
 4. Set `is_shortlisted` to true if `match_score` is >= {threshold}.
 5. Set `verdict` to:
    - "Strong Fit" if score >= 7.5
@@ -45,7 +46,7 @@ Evaluation Instructions:
 
 
 class ResumeScorer:
-    """Evaluates candidate fit against a job description using LLM structured output."""
+    """Evaluates candidate fit against a job description using LLM structured output or deterministic scoring."""
 
     def __init__(
         self,
@@ -83,7 +84,7 @@ class ResumeScorer:
                 {"role": "user", "content": self._format_prompt(resume, job_description)},
             ],
             response_format=ScoringResult,
-            temperature=0.2,  # Low temperature for consistent scoring
+            temperature=0.0,  # Zero temperature for deterministic, reproducible scoring
         )
         result = response.choices[0].message.parsed
         # Enforce threshold consistency
@@ -106,7 +107,7 @@ class ResumeScorer:
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=ScoringResult,
-                temperature=0.2,
+                temperature=0.0,
             ),
         )
         data = json.loads(response.text)
@@ -114,12 +115,115 @@ class ResumeScorer:
         result.is_shortlisted = result.match_score >= self.threshold
         return result
 
+    def _score_mock(self, resume: StructuredResume, job_description: str) -> ScoringResult:
+        """Deterministic scoring rubric for verification and offline testing."""
+        jd_lower = job_description.lower()
+        
+        all_candidate_skills = (
+            resume.skills.technical_skills +
+            resume.skills.tools_and_frameworks +
+            resume.skills.soft_skills
+        )
+        candidate_skills_lower = {s.lower() for s in all_candidate_skills}
+
+        # Extract requirements mentioned in JD
+        TECH_CATALOG = [
+            "python", "fastapi", "flask", "django", "sql", "postgresql", "mysql", "redis",
+            "docker", "kubernetes", "aws", "gcp", "azure", "react", "javascript", "typescript",
+            "golang", "c++", "java", "terraform", "ci/cd", "git", "linux", "pytorch", "opencv"
+        ]
+        
+        jd_reqs = [t for t in TECH_CATALOG if re.search(rf"\b{re.escape(t)}\b", jd_lower)]
+        
+        # Check non-tech / completely irrelevant domain
+        non_tech_keywords = ["chef", "cook", "culinary", "restaurant", "baking", "pastry", "driver", "carpenter"]
+        is_irrelevant_profession = any(
+            k in resume.summary.lower() if resume.summary else False for k in non_tech_keywords
+        ) or any(
+            any(k in exp.role.lower() for k in non_tech_keywords) for exp in resume.experience
+        )
+
+        if is_irrelevant_profession and len(candidate_skills_lower.intersection(set(jd_reqs))) == 0:
+            return ScoringResult(
+                match_score=1.5,
+                verdict="Low Fit",
+                is_shortlisted=False,
+                matched_skills=[],
+                missing_skills=[t.capitalize() for t in jd_reqs[:5]],
+                experience_fit_summary="Background is in a completely unrelated domain with zero software engineering alignment.",
+                justification="Candidate has no software development experience or technical skill overlap with the job description.",
+            )
+
+        matched = []
+        missing = []
+        for req in jd_reqs:
+            if req in candidate_skills_lower or any(req in cs for cs in candidate_skills_lower):
+                matched.append(req.capitalize())
+            else:
+                missing.append(req.capitalize())
+
+        # If JD didn't match known tech catalog, extract simple words
+        if not jd_reqs:
+            matched = [s for s in all_candidate_skills if s.lower() in jd_lower]
+            missing = []
+
+        total_reqs = len(matched) + len(missing)
+        skill_ratio = (len(matched) / total_reqs) if total_reqs > 0 else 0.0
+
+        # Experience & Seniority alignment
+        requires_senior = any(w in jd_lower for w in ["senior", "lead", "staff", "architect", "4+", "5+", "5 years", "4 years"])
+        candidate_years = resume.total_years_experience or 0.0
+        
+        base_score = 1.0 + (skill_ratio * 7.5)  # 1.0 to 8.5 base on skills
+
+        # Seniority bonus / penalty
+        if requires_senior:
+            if candidate_years >= 4.0:
+                base_score += 1.5  # Senior match bonus (up to 10.0)
+            elif candidate_years < 1.5:
+                base_score -= 2.5  # Heavy penalty for junior applying for senior role
+        else:
+            if candidate_years >= 1.0:
+                base_score += 1.0
+
+        score = max(1.0, min(10.0, round(base_score, 1)))
+        is_shortlisted = score >= self.threshold
+        verdict = "Strong Fit" if score >= 7.5 else ("Moderate Fit" if score >= 5.5 else "Low Fit")
+
+        matched_str = ", ".join(matched[:4]) if matched else "None"
+        missing_str = ", ".join(missing[:4]) if missing else "None"
+
+        exp_summary = (
+            f"Candidate has {candidate_years:.1f} years experience. "
+            + ("Directly meets senior requirement." if candidate_years >= 4.0 and requires_senior
+               else ("Seniority gap for senior role." if requires_senior and candidate_years < 2.0
+               else "Experience level matches role expectations."))
+        )
+
+        justification = (
+            f"Candidate matches {len(matched)} core requirements ({matched_str}) "
+            f"and has {len(missing)} missing requirement(s) ({missing_str}). "
+            f"Awarded score {score}/10 based on technical and seniority fit."
+        )
+
+        return ScoringResult(
+            match_score=score,
+            verdict=verdict,
+            is_shortlisted=is_shortlisted,
+            matched_skills=matched,
+            missing_skills=missing,
+            experience_fit_summary=exp_summary,
+            justification=justification,
+        )
+
     def score(self, resume: StructuredResume, job_description: str) -> ScoringResult:
         """Scores candidate resume against job description."""
         if not job_description or len(job_description.strip()) == 0:
             raise ValueError("Job description cannot be empty.")
 
-        if self.provider == "openai":
+        if self.provider == "mock":
+            return self._score_mock(resume, job_description)
+        elif self.provider == "openai":
             return self._score_with_openai(resume, job_description)
         elif self.provider == "gemini":
             return self._score_with_gemini(resume, job_description)
