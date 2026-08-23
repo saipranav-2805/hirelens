@@ -1,0 +1,11 @@
+Job Title: Senior Backend Engineer (Python / FastAPI)
+
+About the Role:
+We are seeking an experienced Senior Backend Engineer with 4+ years of hands-on experience building scalable microservices and RESTful APIs.
+
+Requirements:
+- 4+ years of professional backend development with Python
+- Strong proficiency in FastAPI or Flask
+- Deep experience with relational databases (PostgreSQL) and caching layers (Redis)
+- Solid experience containerizing applications with Docker and deploying to AWS cloud
+- Strong understanding of API design principles, performance optimization, and CI/CD

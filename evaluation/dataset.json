@@ -1,0 +1,72 @@
+[
+  {
+    "id": "case_1_ideal_senior_fit",
+    "title": "Senior Python Backend Engineer -> Senior Backend Role",
+    "job_description": "We are seeking a Senior Backend Engineer with 4+ years of experience in Python, FastAPI, PostgreSQL, Redis, and Docker. Must have experience building scalable REST APIs and deploying on cloud infrastructure.",
+    "resume_text": "Alex Rivera\nalex.rivera@email.com | (555) 234-5678\n\nSUMMARY\nSenior Backend Developer with 5 years of experience building high-throughput REST APIs and microservices using Python, FastAPI, PostgreSQL, Redis, and Docker in AWS environments.\n\nEXPERIENCE\nSenior Backend Engineer | CloudScale Tech (2021 - Present)\n• Designed and scaled FastAPI microservices handling 40,000 requests/sec with Redis caching.\n• Optimized PostgreSQL schemas and indexed complex queries, reducing response times by 35%.\n• Containerized applications with Docker and deployed to AWS ECS.\n\nBackend Developer | DataFlow Labs (2019 - 2021)\n• Developed RESTful services in Python and Flask.\n• Integrated third-party payment gateways and webhook systems.\n\nEDUCATION\nB.S. in Computer Science | University of Michigan (2019)\n\nSKILLS\nLanguages & Frameworks: Python, FastAPI, Flask, SQL\nDatabases & Caching: PostgreSQL, Redis, MySQL\nDevOps & Cloud: Docker, AWS ECS, Git, CI/CD",
+    "expected_score_range": [8.5, 10.0],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Direct match on all required technologies (Python, FastAPI, PostgreSQL, Redis, Docker) and seniority (5 years vs 4+ required)."
+  },
+  {
+    "id": "case_2_frontend_applying_backend_go",
+    "title": "Junior Frontend Developer -> Senior Go/K8s Role",
+    "job_description": "Looking for a Senior Distributed Systems Engineer with 5+ years of experience in Golang, Kubernetes, gRPC, and distributed consensus protocols (Raft/Paxos).",
+    "resume_text": "Samantha Green\nsamantha.green@email.com\n\nSUMMARY\nJunior Frontend Developer with 1.5 years experience building responsive user interfaces using React, HTML5, CSS3, and JavaScript.\n\nEXPERIENCE\nFrontend Developer | WebCraft Studio (2023 - Present)\n• Built responsive single-page web applications with React and Tailwind CSS.\n• Implemented client-side routing and state management with Redux.\n\nEDUCATION\nB.A. in Digital Media (2022)\n\nSKILLS\nReact, JavaScript, HTML5, CSS3, Tailwind, Figma, Git",
+    "expected_score_range": [1.0, 3.5],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Completely different domain (frontend vs distributed systems), no Golang/Kubernetes experience, and junior seniority level."
+  },
+  {
+    "id": "case_3_data_analyst_applying_cv_ml",
+    "title": "Data Analyst -> Computer Vision / C++ ML Engineer",
+    "job_description": "Hiring a Computer Vision Engineer with 3+ years experience in PyTorch, OpenCV, C++, CUDA kernel optimization, and edge model deployment (TensorRT/ONNX).",
+    "resume_text": "Michael Chen\nmichael.chen@email.com\n\nSUMMARY\nData Analyst with 3 years experience in SQL, Python (Pandas/NumPy), Tableau, and descriptive statistics.\n\nEXPERIENCE\nData Analyst | RetailMetrics (2021 - Present)\n• Created executive BI dashboards in Tableau and PowerBI.\n• Cleaned tabular customer data using Pandas and SQL queries.\n• Ran basic linear regression models using scikit-learn for churn prediction.\n\nEDUCATION\nB.S. in Statistics | UC San Diego (2021)\n\nSKILLS\nPython, Pandas, NumPy, SQL, Tableau, PowerBI, Excel, scikit-learn",
+    "expected_score_range": [3.0, 5.0],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Candidate has general data skills and Python, but lacks essential deep learning frameworks (PyTorch), C++, OpenCV, CUDA, and edge deployment."
+  },
+  {
+    "id": "case_4_fresh_grad_junior_backend",
+    "title": "Fresh CS Graduate -> Junior Backend Developer",
+    "job_description": "Entry-Level / Junior Backend Developer. Requirements: B.Tech / B.S. in Computer Science, solid understanding of Python, REST APIs, basic SQL, and Git. Prior internship or project experience is a plus.",
+    "resume_text": "David Patel\ndavid.patel@college.edu\n\nSUMMARY\nEnthusiastic final-year Computer Science student with strong foundations in Python, data structures, and REST API development.\n\nPROJECTS & INTERNSHIPS\nSoftware Engineering Intern | SoftDev Inc (Summer 2023)\n• Built internal REST endpoints using Python and FastAPI.\n• Wrote unit tests in pytest and integrated automated GitHub Actions CI.\n\nCampus Event Portal (Capstone Project)\n• Designed full-stack application with FastAPI backend and SQLite database.\n• Implemented JWT authentication and role-based access control.\n\nEDUCATION\nB.Tech in Computer Science | National Institute of Technology (2024 expected, GPA: 8.8/10)\n\nSKILLS\nPython, FastAPI, SQL, SQLite, Git, Data Structures, Algorithms, pytest",
+    "expected_score_range": [7.5, 9.0],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Perfect match for junior role requirements: relevant CS degree, Python + FastAPI experience, SQL, and practical project work."
+  },
+  {
+    "id": "case_5_fullstack_engineer_fit",
+    "title": "Full Stack Engineer -> Full Stack Developer Role",
+    "job_description": "Seeking a Full Stack Developer with 3+ years experience building web applications using Python (FastAPI/Django), React, PostgreSQL, and RESTful API integration.",
+    "resume_text": "Elena Rostova\nelena.r@email.com\n\nSUMMARY\nFull Stack Software Engineer with 4 years of experience delivering end-to-end web applications with Python backends and React frontends.\n\nEXPERIENCE\nFull Stack Engineer | Nexus Solutions (2020 - Present)\n• Developed core API microservices in FastAPI with PostgreSQL database layer.\n• Built responsive frontend dashboards in React and TypeScript.\n• Collaborated in an agile scrum team with two-week sprint cadences.\n\nEDUCATION\nB.S. in Computer Science | Boston University (2020)\n\nSKILLS\nPython, FastAPI, Django, React, TypeScript, JavaScript, PostgreSQL, Docker, Git",
+    "expected_score_range": [8.0, 9.5],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Candidate matches every single core technology requirement (Python, FastAPI, React, PostgreSQL) with 4 years of relevant experience."
+  },
+  {
+    "id": "case_6_cloud_devops_engineer",
+    "title": "Cloud DevOps Engineer -> Cloud Infrastructure Role",
+    "job_description": "We need a Cloud DevOps Engineer with 3+ years experience with AWS, Terraform, Kubernetes, Docker, and CI/CD automation pipelines.",
+    "resume_text": "Marcus Vance\nmarcus.v@email.com\n\nSUMMARY\nCloud Infrastructure and DevOps Engineer with 4 years specializing in Infrastructure as Code (Terraform), Kubernetes orchestration, and AWS cloud architecture.\n\nEXPERIENCE\nDevOps Engineer | CloudNative Systems (2020 - Present)\n• Automated cloud provisioning across multi-region AWS environments using Terraform.\n• Managed production Kubernetes (EKS) clusters hosting 60+ microservices.\n• Built automated CI/CD deployment pipelines in GitHub Actions.\n\nEDUCATION\nB.S. in Information Systems | Penn State (2020)\n\nSKILLS\nAWS (EKS, EC2, S3, IAM), Terraform, Kubernetes, Docker, GitHub Actions, Linux, Bash, Python",
+    "expected_score_range": [8.5, 10.0],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Direct 100% match on AWS, Terraform, Kubernetes, Docker, and CI/CD."
+  },
+  {
+    "id": "case_7_missing_critical_cloud_stack",
+    "title": "Node.js Developer -> AWS/Kubernetes Backend Role",
+    "job_description": "Senior Backend Engineer required. Mandatory requirements: 4+ years of Golang or Java, deep hands-on Kubernetes orchestration, and AWS Lambda/DynamoDB serverless architectures.",
+    "resume_text": "Kevin Lee\nkevin.lee@email.com\n\nSUMMARY\nBackend Developer with 4 years experience building monolithic applications in Node.js, Express, and MongoDB on local Linux servers.\n\nEXPERIENCE\nBackend Developer | Digital Forge (2020 - Present)\n• Built Express.js REST APIs for e-commerce clients.\n• Managed MongoDB databases on standalone VPS servers.\n\nEDUCATION\nB.S. in Computer Science (2020)\n\nSKILLS\nJavaScript, Node.js, Express, MongoDB, HTML, CSS, Linux",
+    "expected_score_range": [4.0, 6.0],
+    "expected_shortlist": false,
+    "expected_verdict": "Moderate Fit",
+    "rationale": "Has backend tenure, but completely misses mandatory languages (Golang/Java) and critical cloud/container stack (Kubernetes, AWS Lambda, DynamoDB)."
+  }
+]
