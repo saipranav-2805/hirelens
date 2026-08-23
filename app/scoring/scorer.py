@@ -190,37 +190,31 @@ class ResumeScorer:
         is_shortlisted = score >= self.threshold
         verdict = "Strong Fit" if score >= 7.5 else ("Moderate Fit" if score >= 5.5 else "Low Fit")
 
-        matched_str = ", ".join(matched[:4]) if matched else "None"
-        missing_str = ", ".join(missing[:4]) if missing else "None"
+        matched_str = ", ".join(matched) if matched else "None"
+        missing_str = ", ".join(missing) if missing else "None"
 
-        if len(matched) == 0:
-            justification = (
-                f"Candidate demonstrates no technical overlap with the job description. "
-                f"Core prerequisites such as {missing_str} are completely absent from the candidate's profile."
-            )
+        if total_reqs == 1 and len(matched) == 1:
+            justification = f"Matches on: {matched_str}. No other technical requirements were listed in the job description to compare against."
+        elif total_reqs == 1 and len(missing) == 1:
+            justification = f"Missing required skill: {missing_str}. No matching skills found in resume for this position."
+        elif len(matched) == 0:
+            justification = f"No matching skills found in resume. Missing from job requirements: {missing_str}."
         elif len(missing) == 0:
-            justification = (
-                f"Candidate exhibits comprehensive alignment with all core requirements, including {matched_str}. "
-                f"The candidate's profile demonstrates strong technical readiness for this role."
-            )
+            justification = f"Matches on all listed requirements: {matched_str}."
         else:
-            justification = (
-                f"Candidate demonstrates competence in {matched_str}, fulfilling {len(matched)} key requirement(s). "
-                f"However, critical competencies including {missing_str} are missing or insufficiently evidenced. "
-                f"Awarded score {score}/10 based on technical coverage and seniority fit."
-            )
+            justification = f"Matches on: {matched_str} ({len(matched)} of {total_reqs} listed requirements). Missing from job requirements: {missing_str}."
 
         if candidate_years == 0.0:
             if requires_senior:
-                exp_summary = "Candidate has 0.0 years of documented professional experience, presenting a significant seniority gap for this senior-level role."
+                exp_summary = "Entry-level candidate (no full-time experience stated) applying for a senior-level position."
             else:
-                exp_summary = "Candidate is an entry-level applicant / student with 0.0 years of full-time industry tenure, suitable for junior/internship positions."
+                exp_summary = "Entry-level candidate / student (no full-time industry tenure stated)."
         elif candidate_years >= 4.0 and requires_senior:
-            exp_summary = f"Candidate possesses {candidate_years:.1f} years of industry experience, directly meeting the senior-level tenure requirements."
+            exp_summary = f"Senior candidate with {candidate_years:.1f} years of experience, meeting the senior role expectations."
         elif requires_senior and candidate_years < 2.0:
-            exp_summary = f"Candidate has {candidate_years:.1f} years of experience, which falls short of the senior-level experience threshold (4+ years required)."
+            exp_summary = f"Candidate has {candidate_years:.1f} years of experience, below the senior-level requirement (4+ years)."
         else:
-            exp_summary = f"Candidate possesses {candidate_years:.1f} years of relevant experience, aligning with role expectations."
+            exp_summary = f"Documented experience: {candidate_years:.1f} years."
 
         return ScoringResult(
             match_score=score,

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATS Scanner & Document Screener | Unthinkable Solutions</title>
+  <title>Smart Resume Screener</title>
   
   <!-- Typography: Newsreader (Editorial Serif), Plus Jakarta Sans (Clean Sans), JetBrains Mono (ATS Data) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,6 @@
     :root {
       /* Palette: Obsidian Charcoal & Paper Inks */
       --bg: #0e1114;
-      --bg-grain: #12161a;
       --surface: #151a1e;
       --surface-elevated: #1a2127;
       --surface-recessed: #090c0e;
@@ -48,7 +47,6 @@
       /* Radii & Shadows */
       --radius-sm: 4px;
       --radius-md: 8px;
-      --radius-lg: 12px;
       --shadow-card: 0 12px 32px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border);
       --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.4);
     }
@@ -63,8 +61,8 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       background-image: 
-        radial-gradient(ellipse at 50% 0%, rgba(229, 162, 60, 0.05) 0%, transparent 60%),
-        radial-gradient(circle at 100% 100%, rgba(46, 184, 114, 0.03) 0%, transparent 40%);
+        radial-gradient(ellipse at 50% 0%, rgba(229, 162, 60, 0.04) 0%, transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(46, 184, 114, 0.02) 0%, transparent 40%);
       color: var(--text-primary);
       line-height: 1.6;
       min-height: 100vh;
@@ -72,11 +70,11 @@
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1140px;
       margin: 0 auto;
     }
 
-    /* Top Navigation / Terminal Bar */
+    /* Top Navigation / Status Bar */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -89,12 +87,6 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.8rem;
       color: var(--text-secondary);
-    }
-
-    .top-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
     }
 
     .brand-tag {
@@ -134,7 +126,7 @@
       border-color: var(--verdict-pass-border);
     }
 
-    /* Editorial Header */
+    /* Header */
     header {
       margin-bottom: 2.5rem;
       border-bottom: 1px solid var(--border);
@@ -179,7 +171,7 @@
       header h1 { font-size: 2rem; }
     }
 
-    /* Editorial Paper Cards */
+    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -223,29 +215,12 @@
       color: var(--accent-amber);
     }
 
-    .text-action-btn {
-      background: transparent;
-      border: 1px dashed var(--border);
-      color: var(--text-secondary);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      padding: 0.3rem 0.65rem;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .text-action-btn:hover {
-      color: var(--accent-amber);
-      border-color: var(--accent-amber);
-      background: var(--accent-amber-glow);
-    }
-
     /* File Drop Area */
     .file-dropzone {
       background: var(--surface-recessed);
       border: 2px dashed var(--border);
       border-radius: var(--radius-md);
-      padding: 1.25rem 1rem;
+      padding: 1.35rem 1rem;
       text-align: center;
       cursor: pointer;
       margin-bottom: 1rem;
@@ -320,11 +295,8 @@
     .scanner-overlay {
       display: none;
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(14, 17, 20, 0.75);
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(14, 17, 20, 0.8);
       backdrop-filter: blur(2px);
       z-index: 10;
       border-radius: var(--radius-md);
@@ -333,8 +305,7 @@
 
     .scanner-beam {
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 0; right: 0;
       height: 3px;
       background: linear-gradient(90deg, transparent, var(--accent-amber), #ffd79a, var(--accent-amber), transparent);
       box-shadow: 0 0 16px 3px var(--accent-amber), 0 0 30px 6px rgba(229, 162, 60, 0.4);
@@ -344,10 +315,7 @@
 
     .scanner-grid-trail {
       position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      bottom: 0;
+      left: 0; right: 0; top: 0; bottom: 0;
       background: repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(229, 162, 60, 0.08) 20px);
       opacity: 0.6;
     }
@@ -517,7 +485,7 @@
     .dossier-banner {
       background: var(--surface-recessed);
       border-bottom: 1px solid var(--border);
-      padding: 1.25rem 1.75rem;
+      padding: 1.35rem 1.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -604,110 +572,46 @@
       border-color: var(--verdict-fail-border);
     }
 
-    /* Executive Assessment Panel */
-    .assessment-panel {
+    .dossier-body {
+      padding: 1.75rem;
+    }
+
+    /* Clean, Non-Duplicated Assessment Card */
+    .assessment-card {
       background: #11161a;
       border: 1px solid #263038;
       border-radius: var(--radius-md);
-      padding: 1.6rem;
-      margin-bottom: 1.75rem;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
     }
 
-    .metrics-ribbon {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.85rem;
-      margin-bottom: 1.35rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .metric-chip {
-      background: var(--surface-recessed);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.75rem 1rem;
-    }
-
-    .metric-chip-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.75px;
-      color: var(--text-muted);
-      margin-bottom: 0.3rem;
-    }
-
-    .metric-chip-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .evaluation-narrative-block {
-      margin-bottom: 1.25rem;
-    }
-
-    .narrative-header {
+    .assessment-card-header {
       font-family: 'Newsreader', serif;
       font-size: 1.25rem;
       font-weight: 600;
       color: var(--accent-amber);
+      margin-bottom: 0.75rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 0.65rem;
     }
 
-    .narrative-text {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.02rem;
-      line-height: 1.8;
+    .assessment-narrative {
+      font-size: 1rem;
+      line-height: 1.75;
       color: #e6ebf0;
-      letter-spacing: 0.15px;
+      margin-bottom: 1rem;
     }
 
-    .seniority-callout {
-      background: var(--surface-recessed);
-      border: 1px solid var(--border);
-      border-left: 3px solid #62707d;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 0.9rem 1.15rem;
-      margin-top: 1.25rem;
-    }
-
-    .seniority-callout.gap {
-      border-left-color: var(--verdict-fail);
-      background: rgba(217, 83, 79, 0.04);
-    }
-
-    .seniority-callout.match {
-      border-left-color: var(--verdict-pass);
-      background: rgba(46, 184, 114, 0.04);
-    }
-
-    .seniority-callout-header {
+    .assessment-meta-line {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.75px;
-      color: var(--text-muted);
-      margin-bottom: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 0.75rem;
       display: flex;
       align-items: center;
-      gap: 6px;
-    }
-
-    .seniority-callout-text {
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: #d1d8e0;
+      gap: 0.5rem;
     }
 
     /* Skills Criteria Grid */
@@ -749,7 +653,6 @@
       gap: 0.5rem;
     }
 
-    /* Highlighter Ink Tag Effect */
     .ink-tag {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
@@ -758,7 +661,6 @@
       display: inline-flex;
       align-items: center;
       position: relative;
-      transition: transform 0.15s;
     }
 
     .tag-highlighted {
@@ -957,60 +859,53 @@
   <div class="toast-container" id="toast-root"></div>
 
   <div class="container">
-    <!-- Top System Bar -->
+    <!-- Top Status Bar -->
     <div class="top-bar">
-      <div class="top-bar-left">
-        <span class="brand-tag">ATS SCANNER</span>
-        <span style="color: var(--text-muted);">|</span>
-        <span>Unthinkable Solutions</span>
-      </div>
+      <div class="brand-tag">SMART RESUME SCREENER</div>
       <div class="status-pills">
-        <span class="pill active" id="sys-status">● SYSTEM ACTIVE</span>
+        <span class="pill active" id="sys-status">● SYSTEM READY</span>
         <span class="pill" id="provider-pill">PROVIDER: MOCK / LLM</span>
-        <span class="pill">35 TESTS VERIFIED</span>
       </div>
     </div>
 
-    <!-- Editorial Header -->
+    <!-- Main Header -->
     <header>
-      <div class="header-eyebrow">Precision Document Intelligence</div>
+      <div class="header-eyebrow">Candidate Fit & Match Scoring Engine</div>
       <h1>Smart Resume Screener</h1>
-      <p>Transparent, explainable candidate evaluation engine with structured schema extraction and multi-criteria scoring.</p>
+      <p>Automated resume extraction and job description matching with per-skill breakdown, 1–10 fit scoring, and justification.</p>
     </header>
 
     <!-- Ingestion Grid -->
     <div class="grid">
-      <!-- Resume Card with Scanner Overlay -->
+      <!-- Resume Upload Card -->
       <div class="card" id="resume-card">
-        <!-- Optical Scanner Beam Animation -->
+        <!-- Optical Scanner Beam Overlay -->
         <div class="scanner-overlay" id="scanner-fx">
           <div class="scanner-grid-trail"></div>
           <div class="scanner-beam"></div>
           <div class="scanner-hud-text">
-            <span class="brand-tag">OPTICAL PARSER ACTIVE</span>
-            <span>EXTRACTING ENTITIES...</span>
+            <span class="brand-tag">EXTRACTING STRUCTURED DATA</span>
           </div>
         </div>
 
         <div class="card-header">
           <h2 class="card-title">
-            <span class="step-badge">DOC 01</span>
+            <span class="step-badge">INPUT 01</span>
             <span>Candidate Resume</span>
           </h2>
-          <button class="text-action-btn" onclick="loadSampleResume()">Load Sample Dossier</button>
         </div>
 
         <!-- Drag and Drop Zone -->
         <div class="file-dropzone" id="drop-zone" onclick="document.getElementById('file-input').click()">
           <div class="file-dropzone-icon">📄</div>
-          <div class="file-dropzone-text" id="drop-label">Select or Drop Resume (PDF / TXT)</div>
-          <div class="file-dropzone-subtext">Spatial coordinate layout parsing via pdfplumber</div>
+          <div class="file-dropzone-text" id="drop-label">Click or Drop Resume (PDF / TXT)</div>
+          <div class="file-dropzone-subtext">Extracts skills, experience, and education</div>
           <input type="file" id="file-input" accept=".pdf,.txt,.md" onchange="handleFileSelected(event)" />
         </div>
 
         <div class="input-wrapper">
-          <label for="resume-text">Raw Document Stream (or paste below)</label>
-          <textarea id="resume-text" placeholder="Paste resume text or drop PDF document above..."></textarea>
+          <label for="resume-text">Or Paste Resume Text</label>
+          <textarea id="resume-text" placeholder="Paste resume text directly if not uploading a PDF file..."></textarea>
         </div>
       </div>
 
@@ -1018,15 +913,14 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">
-            <span class="step-badge">SPEC 02</span>
-            <span>Target Job Specification</span>
+            <span class="step-badge">INPUT 02</span>
+            <span>Job Description</span>
           </h2>
-          <button class="text-action-btn" onclick="loadSampleJD()">Load Senior Python JD</button>
         </div>
 
         <div class="input-wrapper">
-          <label for="jd-text">Mandatory Requirements & Competencies</label>
-          <textarea id="jd-text" placeholder="Paste job requirements, core technologies, and seniority expectations..."></textarea>
+          <label for="jd-text">Job Requirements & Technical Stack</label>
+          <textarea id="jd-text" placeholder="Paste the job description and required qualifications here..."></textarea>
         </div>
 
         <!-- Blind Screening Mode Toggle -->
@@ -1036,14 +930,14 @@
             <span class="slider"></span>
           </label>
           <div class="blind-toggle-text">
-            <span class="blind-title">🛡️ Blind Screening Mode (PII Redacted)</span>
-            <span class="blind-desc">Strips name, email, phone, location & URLs before LLM scoring to eliminate identity bias.</span>
+            <span class="blind-title">🛡️ Blind Screening Mode</span>
+            <span class="blind-desc">Redacts candidate name, contact info, and URLs before LLM scoring to eliminate identity bias.</span>
           </div>
         </div>
 
         <button class="screen-action-btn" id="submit-btn" onclick="runScreening()">
           <span>⚡</span>
-          <span id="btn-text">Run ATS Screening & Evaluation</span>
+          <span id="btn-text">Evaluate Candidate Fit</span>
         </button>
       </div>
     </div>
@@ -1069,46 +963,22 @@
       </div>
 
       <div class="dossier-body">
-        <!-- Blind Mode Badge Banner -->
+        <!-- Blind Mode Banner -->
         <div class="blind-status-banner" id="res-blind-banner" style="display: none;">
           <span>🛡️</span>
-          <span>Scored in Blind Mode — Candidate name, contact info, and demographic links were redacted prior to LLM evaluation.</span>
+          <span>Scored in Blind Mode — Identifying personal information was redacted prior to LLM evaluation.</span>
         </div>
 
-        <!-- Executive Assessment Panel -->
-        <div class="assessment-panel">
-          <!-- Key Metrics KPI Ribbon -->
-          <div class="metrics-ribbon">
-            <div class="metric-chip">
-              <div class="metric-chip-label">Requirements Coverage</div>
-              <div class="metric-chip-value" id="kpi-coverage">-- / -- Met</div>
-            </div>
-            <div class="metric-chip">
-              <div class="metric-chip-label">Experience Detected</div>
-              <div class="metric-chip-value" id="kpi-tenure">-- yrs</div>
-            </div>
-            <div class="metric-chip">
-              <div class="metric-chip-label">Seniority Assessment</div>
-              <div class="metric-chip-value" id="kpi-seniority-status">Pending Evaluation</div>
-            </div>
+        <!-- Single, Clear, Non-Repeating Assessment Card -->
+        <div class="assessment-card">
+          <div class="assessment-card-header">
+            <span>⚖️</span>
+            <span>Fit Justification & Assessment</span>
           </div>
-
-          <!-- Narrative Evaluation -->
-          <div class="evaluation-narrative-block">
-            <div class="narrative-header">
-              <span>⚖️</span>
-              <span>ATS Hiring Decision Rationale</span>
-            </div>
-            <p class="narrative-text" id="res-justification">...</p>
-          </div>
-
-          <!-- Seniority Callout -->
-          <div class="seniority-callout" id="res-seniority-box">
-            <div class="seniority-callout-header">
-              <span id="seniority-icon">⏳</span>
-              <span>Seniority & Domain Experience Analysis</span>
-            </div>
-            <div class="seniority-callout-text" id="res-experience-fit">...</div>
+          <p class="assessment-narrative" id="res-justification">...</p>
+          <div class="assessment-meta-line" id="res-meta-line">
+            <span>⏳ Experience Context:</span>
+            <span id="res-experience-fit" style="color: var(--text-primary);">...</span>
           </div>
         </div>
 
@@ -1117,7 +987,7 @@
           <div class="criteria-box">
             <div class="criteria-box-title title-matched">
               <span>✓</span>
-              <span>Matched Core Criteria (Highlighter Ink)</span>
+              <span id="matched-box-label">Matched Skills</span>
             </div>
             <div class="tag-cluster" id="res-matched-skills"></div>
           </div>
@@ -1125,7 +995,7 @@
           <div class="criteria-box">
             <div class="criteria-box-title title-missing">
               <span>✗</span>
-              <span>Critical Gaps / Unmet Requirements</span>
+              <span id="missing-box-label">Missing / Gap Skills</span>
             </div>
             <div class="tag-cluster" id="res-missing-skills"></div>
           </div>
@@ -1134,7 +1004,7 @@
         <!-- Extracted JSON Schema Accordion -->
         <details class="dossier-accordion">
           <summary>
-            <span>▶ Inspect Structured JSON Extraction Schema</span>
+            <span>▶ View Extracted Structured Resume (JSON)</span>
             <span style="font-size: 0.7rem; color: var(--text-muted);">Pydantic Validated</span>
           </summary>
           <pre class="json-code-block" id="res-json"></pre>
@@ -1142,16 +1012,16 @@
       </div>
     </div>
 
-    <!-- Screening Audit Ledger (SQLite History) -->
+    <!-- Screening History (SQLite) -->
     <div class="ledger-card">
       <div class="ledger-controls">
         <h3 style="font-family: 'Newsreader', serif; font-size: 1.35rem; font-weight: 600;">
-          Screening Audit Ledger
+          Screening History
         </h3>
         <div class="ledger-tabs">
-          <button class="tab-btn active" onclick="filterHistory('all')">All Records</button>
-          <button class="tab-btn" onclick="filterHistory('shortlisted')">Shortlisted Only</button>
-          <button class="tab-btn" onclick="filterHistory('rejected')">Rejected Only</button>
+          <button class="tab-btn active" onclick="filterHistory('all')">All</button>
+          <button class="tab-btn" onclick="filterHistory('shortlisted')">Shortlisted</button>
+          <button class="tab-btn" onclick="filterHistory('rejected')">Rejected</button>
         </div>
       </div>
 
@@ -1162,13 +1032,13 @@
               <th>Candidate</th>
               <th>Score</th>
               <th>Verdict</th>
-              <th>Status</th>
-              <th>Matched Competencies</th>
-              <th>Missing Requirements</th>
+              <th>Shortlisted</th>
+              <th>Matched Skills</th>
+              <th>Missing Skills</th>
             </tr>
           </thead>
           <tbody id="history-tbody">
-            <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Connecting to SQLite Ledger...</td></tr>
+            <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Loading records...</td></tr>
           </tbody>
         </table>
       </div>
@@ -1181,7 +1051,7 @@
     let currentFilter = 'all';
     let countAnimFrame = null;
 
-    // Toast Manager
+    // Toast Notification Manager
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-root');
       const toast = document.createElement('div');
@@ -1199,7 +1069,7 @@
       }, 4000);
     }
 
-    // Drag and Drop Handling
+    // Drag & Drop
     const dropZone = document.getElementById('drop-zone');
     ['dragenter', 'dragover'].forEach(name => {
       dropZone.addEventListener(name, (e) => {
@@ -1225,50 +1095,8 @@
 
     function handleFile(file) {
       selectedFile = file;
-      document.getElementById('drop-label').textContent = `📄 Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
-      showToast(`Loaded document: ${file.name}`, 'info');
-    }
-
-    function loadSampleResume() {
-      document.getElementById('resume-text').value = 
-`Alex Rivera
-alex.rivera@email.com | (555) 234-5678 | San Francisco, CA
-
-SUMMARY
-Senior Backend Developer with 5 years experience architecting high-throughput REST APIs and microservices using Python, FastAPI, PostgreSQL, Redis, and Docker on AWS.
-
-WORK EXPERIENCE
-Senior Backend Engineer - CloudScale Tech (2021 - Present)
-• Designed and scaled FastAPI microservices handling 40,000 requests/sec with Redis caching.
-• Optimized PostgreSQL database queries and indexing, cutting response times by 35%.
-• Containerized core services with Docker and managed AWS ECS deployments.
-
-Backend Developer - DataFlow Labs (2019 - 2021)
-• Built RESTful APIs using Python and Flask.
-• Automated CI/CD pipelines using GitHub Actions and Docker.
-
-TECHNICAL SKILLS
-Languages: Python, SQL, Bash
-Frameworks & Tools: FastAPI, Flask, PostgreSQL, Redis, Docker, AWS ECS, Git
-
-EDUCATION
-B.S. in Computer Science - University of Michigan (2019)`;
-      selectedFile = null;
-      document.getElementById('drop-label').textContent = 'Select or Drop Resume (PDF / TXT)';
-      showToast('Loaded sample resume for Alex Rivera', 'info');
-    }
-
-    function loadSampleJD() {
-      document.getElementById('jd-text').value = 
-`Job Title: Senior Backend Engineer (Python / FastAPI)
-
-Requirements:
-- 4+ years of professional backend development with Python
-- Strong proficiency in FastAPI or Flask
-- Deep experience with relational databases (PostgreSQL) and caching layers (Redis)
-- Solid experience containerizing applications with Docker and deploying to AWS cloud
-- Strong understanding of API design principles, performance optimization, and CI/CD`;
-      showToast('Loaded Senior Backend Engineer Job Description', 'info');
+      document.getElementById('drop-label').textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      showToast(`Selected document: ${file.name}`, 'info');
     }
 
     async function runScreening() {
@@ -1279,16 +1107,16 @@ Requirements:
       const blindMode = document.getElementById('blind-mode-toggle').checked;
 
       if (!jd) {
-        showToast('Please specify a Job Description.', 'error');
+        showToast('Please enter a Job Description.', 'error');
         return;
       }
       if (!selectedFile && !resumeText) {
-        showToast('Please provide a resume file or paste text.', 'error');
+        showToast('Please upload a resume file or paste resume text.', 'error');
         return;
       }
 
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-disc"></span><span>${blindMode ? 'Redacting PII & Scanning...' : 'Scanning & Parsing Document...'}</span>`;
+      btn.innerHTML = `<span class="spinner-disc"></span><span>${blindMode ? 'Redacting PII & Evaluating...' : 'Evaluating Candidate...'}</span>`;
       scanner.style.display = 'block';
 
       const formData = new FormData();
@@ -1314,12 +1142,12 @@ Requirements:
         const data = await response.json();
         renderResults(data);
         loadHistory();
-        showToast(blindMode ? 'Blind evaluation completed (PII protected).' : 'Evaluation completed.', 'success');
+        showToast(blindMode ? 'Evaluation completed (Blind Mode).' : 'Evaluation completed.', 'success');
       } catch (err) {
         showToast(`Evaluation error: ${err.message}`, 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span>⚡</span><span>Run ATS Screening & Evaluation</span>`;
+        btn.innerHTML = `<span>⚡</span><span>Evaluate Candidate Fit</span>`;
         scanner.style.display = 'none';
       }
     }
@@ -1328,13 +1156,12 @@ Requirements:
       const scoreEl = document.getElementById('res-score');
       if (countAnimFrame) cancelAnimationFrame(countAnimFrame);
 
-      const duration = 550;
+      const duration = 500;
       const startTime = performance.now();
 
       function update(currentTime) {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        // easeOutExpo
         const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
         const current = (ease * targetScore).toFixed(1);
         scoreEl.textContent = current;
@@ -1354,8 +1181,8 @@ Requirements:
       const resSec = document.getElementById('results-section');
       resSec.style.display = 'block';
 
-      document.getElementById('res-candidate-name').textContent = data.candidate_name || "Candidate Dossier";
-      document.getElementById('res-job-title').textContent = data.job_title_or_snippet || "Target Job Specification";
+      document.getElementById('res-candidate-name').textContent = data.candidate_name || "Candidate";
+      document.getElementById('res-job-title').textContent = data.job_title_or_snippet || "Target Job Description";
       document.getElementById('res-justification').textContent = sc.justification;
       document.getElementById('res-experience-fit').textContent = sc.experience_fit_summary;
 
@@ -1367,41 +1194,6 @@ Requirements:
         blindBanner.style.display = 'none';
       }
 
-      // Calculate & Render KPI Metrics Ribbon
-      const matchedCount = (sc.matched_skills || []).length;
-      const missingCount = (sc.missing_skills || []).length;
-      const totalReqs = matchedCount + missingCount;
-      const coveragePct = totalReqs > 0 ? Math.round((matchedCount / totalReqs) * 100) : (matchedCount > 0 ? 100 : 0);
-
-      document.getElementById('kpi-coverage').innerHTML = `
-        <span style="color: ${coveragePct >= 70 ? 'var(--verdict-pass)' : (coveragePct < 40 ? 'var(--verdict-fail)' : 'var(--accent-amber)')};">
-          ${matchedCount}/${totalReqs || '-'} Met (${coveragePct}%)
-        </span>
-      `;
-
-      const expYears = (struct.total_years_experience !== undefined && struct.total_years_experience !== null)
-        ? struct.total_years_experience
-        : 0.0;
-      document.getElementById('kpi-tenure').textContent = `${expYears.toFixed(1)} yrs documented`;
-
-      const senBox = document.getElementById('res-seniority-box');
-      const senIcon = document.getElementById('seniority-icon');
-      const senStatus = document.getElementById('kpi-seniority-status');
-
-      if (sc.match_score >= 7.5) {
-        senBox.className = 'seniority-callout match';
-        senIcon.textContent = '✓';
-        senStatus.innerHTML = `<span style="color: var(--verdict-pass);">Seniority Aligned</span>`;
-      } else if (expYears < 1.5 && sc.match_score < 5.5) {
-        senBox.className = 'seniority-callout gap';
-        senIcon.textContent = '⚠️';
-        senStatus.innerHTML = `<span style="color: var(--verdict-fail);">Seniority Gap</span>`;
-      } else {
-        senBox.className = 'seniority-callout';
-        senIcon.textContent = '⏳';
-        senStatus.innerHTML = `<span style="color: var(--accent-amber);">Moderate Fit</span>`;
-      }
-
       // Animate score counter
       animateScore(sc.match_score);
 
@@ -1409,42 +1201,56 @@ Requirements:
       const vEl = document.getElementById('res-verdict');
       if (sc.is_shortlisted) {
         vEl.className = 'verdict-stamp stamp-pass';
-        vEl.textContent = `✓ SHORTLIST CANDIDATE (${sc.verdict})`;
+        vEl.textContent = `✓ SHORTLIST (${sc.verdict})`;
       } else if (sc.match_score < 5.5) {
         vEl.className = 'verdict-stamp stamp-fail';
         vEl.textContent = `✗ DO NOT SHORTLIST (${sc.verdict})`;
       } else {
         vEl.className = 'verdict-stamp stamp-warn';
-        vEl.textContent = `⚠ BORDERLINE REVIEW (${sc.verdict})`;
+        vEl.textContent = `⚠ BORDERLINE (${sc.verdict})`;
       }
 
-      // Matched Skills with Highlighter Ink Animation
+      // Matched Skills Breakdown
+      const matchedList = sc.matched_skills || [];
+      const missingList = sc.missing_skills || [];
+      const totalReqs = matchedList.length + missingList.length;
+
+      const matchedLabel = document.getElementById('matched-box-label');
+      matchedLabel.textContent = totalReqs > 0 
+        ? `Matched Skills (${matchedList.length} of ${totalReqs} listed)`
+        : 'Matched Skills';
+
+      const missingLabel = document.getElementById('missing-box-label');
+      missingLabel.textContent = totalReqs > 0
+        ? `Missing Skills (${missingList.length} of ${totalReqs} listed)`
+        : 'Missing Skills';
+
       const matchedContainer = document.getElementById('res-matched-skills');
       matchedContainer.innerHTML = '';
-      if (sc.matched_skills && sc.matched_skills.length > 0) {
-        sc.matched_skills.forEach((skill, idx) => {
+      if (matchedList.length > 0) {
+        matchedList.forEach((skill, idx) => {
           const tag = document.createElement('span');
           tag.className = 'ink-tag tag-highlighted';
-          tag.style.animationDelay = `${idx * 60}ms`;
+          tag.style.animationDelay = `${idx * 50}ms`;
           tag.textContent = skill;
           matchedContainer.appendChild(tag);
         });
       } else {
-        matchedContainer.innerHTML = '<span class="empty-tags-note">No overlapping core skills identified</span>';
+        matchedContainer.innerHTML = '<span class="empty-tags-note">No overlapping skills found</span>';
       }
 
-      // Missing Skills
+      // Missing Skills Breakdown
       const missingContainer = document.getElementById('res-missing-skills');
       missingContainer.innerHTML = '';
-      if (sc.missing_skills && sc.missing_skills.length > 0) {
-        sc.missing_skills.forEach((skill) => {
+      if (missingList.length > 0) {
+        missingList.forEach((skill) => {
           const tag = document.createElement('span');
           tag.className = 'ink-tag tag-missing-ink';
           tag.textContent = skill;
           missingContainer.appendChild(tag);
         });
       } else {
-        missingContainer.innerHTML = '<span class="empty-tags-note" style="color: var(--verdict-pass);">All core requirements satisfied</span>';
+        missingContainer.innerHTML = '<span class="empty-tags-note" style="color: var(--verdict-pass);">All listed requirements matched</span>';
       }
 
       // JSON Code Block
@@ -1454,7 +1260,6 @@ Requirements:
     }
 
     function skipAnimations() {
-      // Instant display helper
       const scoreVal = document.getElementById('res-score');
       if (countAnimFrame) cancelAnimationFrame(countAnimFrame);
     }
@@ -1487,7 +1292,7 @@ Requirements:
       }
 
       if (!filtered || filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No evaluation entries match '${currentFilter}' filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No records found.</td></tr>`;
         return;
       }
 
@@ -1499,14 +1304,13 @@ Requirements:
           </td>
           <td><span style="font-weight: 700; color: ${item.match_score >= 7 ? 'var(--verdict-pass)' : (item.match_score < 5.5 ? 'var(--verdict-fail)' : 'var(--accent-amber)')};">${item.match_score}</span>/10</td>
           <td><span class="verdict-stamp ${item.is_shortlisted ? 'stamp-pass' : 'stamp-fail'}" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;">${item.verdict}</span></td>
-          <td>${item.is_shortlisted ? '✓ Shortlisted' : '✗ Rejected'}</td>
+          <td>${item.is_shortlisted ? '✓ Yes' : '✗ No'}</td>
           <td>${(item.matched_skills || []).slice(0, 3).join(', ') || '-'}</td>
           <td>${(item.missing_skills || []).slice(0, 3).join(', ') || '-'}</td>
         </tr>
       `).join('');
     }
 
-    // Health check on boot
     async function checkHealth() {
       try {
         const res = await fetch('/health');

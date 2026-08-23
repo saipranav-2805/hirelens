@@ -78,7 +78,7 @@
 
 ```bash
 git clone <repo-url>
-cd "Unthinkable Project"
+cd smart-resume-screener
 
 # Create virtual environment
 python3 -m venv venv
