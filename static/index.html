@@ -604,31 +604,110 @@
       border-color: var(--verdict-fail-border);
     }
 
-    .dossier-body {
-      padding: 1.75rem;
+    /* Executive Assessment Panel */
+    .assessment-panel {
+      background: #11161a;
+      border: 1px solid #263038;
+      border-radius: var(--radius-md);
+      padding: 1.6rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
     }
 
-    .editorial-quote-box {
+    .metrics-ribbon {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .metric-chip {
       background: var(--surface-recessed);
-      border-left: 3px solid var(--accent-amber);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
     }
 
-    .editorial-quote-label {
+    .metric-chip-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .metric-chip-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .evaluation-narrative-block {
+      margin-bottom: 1.25rem;
+    }
+
+    .narrative-header {
+      font-family: 'Newsreader', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent-amber);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .narrative-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.02rem;
+      line-height: 1.8;
+      color: #e6ebf0;
+      letter-spacing: 0.15px;
+    }
+
+    .seniority-callout {
+      background: var(--surface-recessed);
+      border: 1px solid var(--border);
+      border-left: 3px solid #62707d;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.9rem 1.15rem;
+      margin-top: 1.25rem;
+    }
+
+    .seniority-callout.gap {
+      border-left-color: var(--verdict-fail);
+      background: rgba(217, 83, 79, 0.04);
+    }
+
+    .seniority-callout.match {
+      border-left-color: var(--verdict-pass);
+      background: rgba(46, 184, 114, 0.04);
+    }
+
+    .seniority-callout-header {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--accent-amber);
+      letter-spacing: 0.75px;
+      color: var(--text-muted);
       margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .editorial-quote-text {
+    .seniority-callout-text {
       font-size: 0.95rem;
-      color: var(--text-primary);
       line-height: 1.6;
+      color: #d1d8e0;
     }
 
     /* Skills Criteria Grid */
@@ -996,16 +1075,41 @@
           <span>Scored in Blind Mode — Candidate name, contact info, and demographic links were redacted prior to LLM evaluation.</span>
         </div>
 
-        <!-- Justification Quote -->
-        <div class="editorial-quote-box">
-          <div class="editorial-quote-label">ATS Decision Justification</div>
-          <div class="editorial-quote-text" id="res-justification">...</div>
-        </div>
+        <!-- Executive Assessment Panel -->
+        <div class="assessment-panel">
+          <!-- Key Metrics KPI Ribbon -->
+          <div class="metrics-ribbon">
+            <div class="metric-chip">
+              <div class="metric-chip-label">Requirements Coverage</div>
+              <div class="metric-chip-value" id="kpi-coverage">-- / -- Met</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-chip-label">Experience Detected</div>
+              <div class="metric-chip-value" id="kpi-tenure">-- yrs</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-chip-label">Seniority Assessment</div>
+              <div class="metric-chip-value" id="kpi-seniority-status">Pending Evaluation</div>
+            </div>
+          </div>
 
-        <!-- Experience & Seniority Assessment -->
-        <div class="editorial-quote-box" style="border-left-color: var(--text-secondary); margin-bottom: 1.5rem;">
-          <div class="editorial-quote-label" style="color: var(--text-secondary);">Seniority & Tenancy Alignment</div>
-          <div class="editorial-quote-text" id="res-experience-fit">...</div>
+          <!-- Narrative Evaluation -->
+          <div class="evaluation-narrative-block">
+            <div class="narrative-header">
+              <span>⚖️</span>
+              <span>ATS Hiring Decision Rationale</span>
+            </div>
+            <p class="narrative-text" id="res-justification">...</p>
+          </div>
+
+          <!-- Seniority Callout -->
+          <div class="seniority-callout" id="res-seniority-box">
+            <div class="seniority-callout-header">
+              <span id="seniority-icon">⏳</span>
+              <span>Seniority & Domain Experience Analysis</span>
+            </div>
+            <div class="seniority-callout-text" id="res-experience-fit">...</div>
+          </div>
         </div>
 
         <!-- Matched vs Missing Skills Grid -->
@@ -1246,6 +1350,7 @@ Requirements:
 
     function renderResults(data) {
       const sc = data.scoring;
+      const struct = data.structured_resume || {};
       const resSec = document.getElementById('results-section');
       resSec.style.display = 'block';
 
@@ -1260,6 +1365,41 @@ Requirements:
         blindBanner.style.display = 'flex';
       } else {
         blindBanner.style.display = 'none';
+      }
+
+      // Calculate & Render KPI Metrics Ribbon
+      const matchedCount = (sc.matched_skills || []).length;
+      const missingCount = (sc.missing_skills || []).length;
+      const totalReqs = matchedCount + missingCount;
+      const coveragePct = totalReqs > 0 ? Math.round((matchedCount / totalReqs) * 100) : (matchedCount > 0 ? 100 : 0);
+
+      document.getElementById('kpi-coverage').innerHTML = `
+        <span style="color: ${coveragePct >= 70 ? 'var(--verdict-pass)' : (coveragePct < 40 ? 'var(--verdict-fail)' : 'var(--accent-amber)')};">
+          ${matchedCount}/${totalReqs || '-'} Met (${coveragePct}%)
+        </span>
+      `;
+
+      const expYears = (struct.total_years_experience !== undefined && struct.total_years_experience !== null)
+        ? struct.total_years_experience
+        : 0.0;
+      document.getElementById('kpi-tenure').textContent = `${expYears.toFixed(1)} yrs documented`;
+
+      const senBox = document.getElementById('res-seniority-box');
+      const senIcon = document.getElementById('seniority-icon');
+      const senStatus = document.getElementById('kpi-seniority-status');
+
+      if (sc.match_score >= 7.5) {
+        senBox.className = 'seniority-callout match';
+        senIcon.textContent = '✓';
+        senStatus.innerHTML = `<span style="color: var(--verdict-pass);">Seniority Aligned</span>`;
+      } else if (expYears < 1.5 && sc.match_score < 5.5) {
+        senBox.className = 'seniority-callout gap';
+        senIcon.textContent = '⚠️';
+        senStatus.innerHTML = `<span style="color: var(--verdict-fail);">Seniority Gap</span>`;
+      } else {
+        senBox.className = 'seniority-callout';
+        senIcon.textContent = '⏳';
+        senStatus.innerHTML = `<span style="color: var(--accent-amber);">Moderate Fit</span>`;
       }
 
       // Animate score counter

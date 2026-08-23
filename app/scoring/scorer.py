@@ -193,18 +193,34 @@ class ResumeScorer:
         matched_str = ", ".join(matched[:4]) if matched else "None"
         missing_str = ", ".join(missing[:4]) if missing else "None"
 
-        exp_summary = (
-            f"Candidate has {candidate_years:.1f} years experience. "
-            + ("Directly meets senior requirement." if candidate_years >= 4.0 and requires_senior
-               else ("Seniority gap for senior role." if requires_senior and candidate_years < 2.0
-               else "Experience level matches role expectations."))
-        )
+        if len(matched) == 0:
+            justification = (
+                f"Candidate demonstrates no technical overlap with the job description. "
+                f"Core prerequisites such as {missing_str} are completely absent from the candidate's profile."
+            )
+        elif len(missing) == 0:
+            justification = (
+                f"Candidate exhibits comprehensive alignment with all core requirements, including {matched_str}. "
+                f"The candidate's profile demonstrates strong technical readiness for this role."
+            )
+        else:
+            justification = (
+                f"Candidate demonstrates competence in {matched_str}, fulfilling {len(matched)} key requirement(s). "
+                f"However, critical competencies including {missing_str} are missing or insufficiently evidenced. "
+                f"Awarded score {score}/10 based on technical coverage and seniority fit."
+            )
 
-        justification = (
-            f"Candidate matches {len(matched)} core requirements ({matched_str}) "
-            f"and has {len(missing)} missing requirement(s) ({missing_str}). "
-            f"Awarded score {score}/10 based on technical and seniority fit."
-        )
+        if candidate_years == 0.0:
+            if requires_senior:
+                exp_summary = "Candidate has 0.0 years of documented professional experience, presenting a significant seniority gap for this senior-level role."
+            else:
+                exp_summary = "Candidate is an entry-level applicant / student with 0.0 years of full-time industry tenure, suitable for junior/internship positions."
+        elif candidate_years >= 4.0 and requires_senior:
+            exp_summary = f"Candidate possesses {candidate_years:.1f} years of industry experience, directly meeting the senior-level tenure requirements."
+        elif requires_senior and candidate_years < 2.0:
+            exp_summary = f"Candidate has {candidate_years:.1f} years of experience, which falls short of the senior-level experience threshold (4+ years required)."
+        else:
+            exp_summary = f"Candidate possesses {candidate_years:.1f} years of relevant experience, aligning with role expectations."
 
         return ScoringResult(
             match_score=score,
@@ -214,6 +230,7 @@ class ResumeScorer:
             missing_skills=missing,
             experience_fit_summary=exp_summary,
             justification=justification,
+            is_blind_screened=False,
         )
 
     def score(self, resume: StructuredResume, job_description: str) -> ScoringResult:
