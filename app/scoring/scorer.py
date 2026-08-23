@@ -118,7 +118,7 @@ class ResumeScorer:
     def _score_mock(self, resume: StructuredResume, job_description: str) -> ScoringResult:
         """Deterministic scoring rubric for verification and offline testing."""
         jd_lower = job_description.lower()
-        
+
         all_candidate_skills = (
             resume.skills.technical_skills +
             resume.skills.tools_and_frameworks +
@@ -173,7 +173,7 @@ class ResumeScorer:
         # Experience & Seniority alignment
         requires_senior = any(w in jd_lower for w in ["senior", "lead", "staff", "architect", "4+", "5+", "5 years", "4 years"])
         candidate_years = resume.total_years_experience or 0.0
-        
+
         base_score = 1.0 + (skill_ratio * 7.5)  # 1.0 to 8.5 base on skills
 
         # Seniority bonus / penalty

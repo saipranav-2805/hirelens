@@ -61,7 +61,7 @@ def save_screening(
 ) -> int:
     """Inserts a screening record and returns the new row ID."""
     jd_snippet = job_description[:200] + "..." if len(job_description) > 200 else job_description
-    
+
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(

@@ -26,14 +26,13 @@ class ResumeAnonymizer:
     ]
     LINKEDIN_PATTERN = r"(?:https?://)?(?:www\.)?linkedin\.com/in/[A-Za-z0-9_-]+"
     GITHUB_PATTERN = r"(?:https?://)?(?:www\.)?github\.com/[A-Za-z0-9_-]+"
-    
-    # Common location patterns like "San Francisco, CA", "Austin, TX", "London, UK"
+    # Common location patterns: "San Francisco, CA" / "Austin, TX" / "London, UK"
     LOCATION_PATTERN = r"\b[A-Z][a-zA-Z\s]+,\s*(?:[A-Z]{2}|USA|UK|India|Canada|Germany|France)\b"
 
     @classmethod
     def redact_pii(cls, raw_text: str, candidate_name: Optional[str] = None) -> Tuple[str, Dict[str, Optional[str]]]:
         """Redacts candidate PII and returns the anonymized text along with preserved metadata.
-        
+
         Returns:
             Tuple[anonymized_text, extracted_identities]
         """

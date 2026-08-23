@@ -107,7 +107,7 @@ def extract_text_from_pdf_stream(pdf_file: Union[BinaryIO, bytes]) -> str:
 def extract_text_from_file(file_bytes: bytes, filename: str) -> str:
     """Dispatches text extraction based on file extension (.pdf, .txt, .md)."""
     filename_lower = filename.lower()
-    
+
     if filename_lower.endswith(".pdf"):
         return extract_text_from_pdf_stream(file_bytes)
     elif filename_lower.endswith((".txt", ".md")):
