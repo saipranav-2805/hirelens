@@ -1,7 +1,333 @@
-# Smart Resume Screener 🎯
+# Smart Resume Screener
 
-> **A transparent, explainable, and benchmark-evaluated technical hiring screening service.**  
-> Built with **FastAPI**, **Pydantic (Structured Outputs)**, **pdfplumber**, and **SQLite**.
+> **AI-powered resume screening system** — extracts structured data from resumes, scores candidate fit against a job description (1–10), and returns a per-skill matched/missing breakdown with explainable justification.
+>
+> 🎥 **Demo Video**: _[Add Loom/YouTube link here after recording — see submission checklist]_
+
+---
+
+## What This Project Does
+
+Given a **resume** (PDF or plain text) and a **job description**, the system:
+
+1. Extracts structured candidate data (skills, experience, education, contact info) using an LLM with a strict zero-hallucination JSON schema
+2. Scores candidate fit against the JD on a **1.0–10.0 scale** using a rubric-anchored LLM prompt
+3. Returns a list of **matched skills**, **missing/gap skills**, a **shortlist decision** (Yes/No), and a concise **justification grounded in the actual extracted data**
+4. Optionally runs in **Blind Screening Mode**, which strips name, email, phone, location, and profile links from the resume _before_ any LLM call — ensuring scores are based purely on skills and experience, not identity
+
+All results are saved to a local SQLite database and accessible through the web UI and REST API.
+
+---
+
+## Architecture
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                     Resume Input                             │
+│                 (PDF upload or paste text)                   │
+└────────────────────────┬─────────────────────────────────────┘
+                         │
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│  [OPTIONAL] Blind Mode: ResumeAnonymizer                     │
+│  Redacts name, email, phone, address, LinkedIn, GitHub       │
+│  before any LLM sees the text. Saves real identity for UI.   │
+└────────────────────────┬─────────────────────────────────────┘
+                         │ (raw or redacted text)
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│  PDF/Text Extraction Engine                                  │
+│  pdfplumber (spatial/multi-column layout) + pypdf fallback   │
+└────────────────────────┬─────────────────────────────────────┘
+                         │ (clean plain text)
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│  Structured Extraction (LLM + Pydantic JSON Schema)          │
+│  + Deterministic contact override (regex for email/phone)    │
+│  → StructuredResume: skills, experience, education, contact  │
+└────────────┬───────────────────────────────────┬─────────────┘
+             │                                   │
+             ▼                                   │
+┌────────────────────────┐                       │
+│  Job Description Input │                       │
+│  (pasted plain text)   │                       │
+└────────────┬───────────┘                       │
+             │                                   │
+             ▼                                   ▼
+┌──────────────────────────────────────────────────────────────┐
+│  Fit Scoring Engine (LLM rubric or deterministic mock)       │
+│  → match_score (1–10), matched_skills, missing_skills,       │
+│    verdict, is_shortlisted, justification                    │
+└────────────────────────┬─────────────────────────────────────┘
+                         │
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│  SQLite Storage  +  FastAPI REST Response  +  Web UI         │
+│  Candidate name re-attached (if blind mode was active)       │
+└──────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Tech Stack & Design Decisions
+
+| Component | Choice | Why |
+|---|---|---|
+| **Backend** | FastAPI + Uvicorn | Native async, auto OpenAPI docs at `/docs`, first-class Pydantic integration |
+| **PDF Parsing** | `pdfplumber` + `pypdf` fallback | `pdfplumber` preserves spatial bounding boxes for multi-column layouts that line-by-line readers corrupt |
+| **LLM Output** | Pydantic Structured Outputs / JSON Schema | Eliminates the common failure mode of LLMs returning markdown-wrapped JSON with trailing commas or missing required keys |
+| **Scoring Architecture** | Single-pass modular pipeline | Avoids LangGraph/CrewAI complexity — this is a single comparison task, not an agentic loop |
+| **Database** | SQLite (`sqlite3` stdlib) | Zero setup, zero containers, single file, full ACID compliance — appropriate for local screening and demo |
+| **PII Redaction** | Regex + first-line name heuristic | Predictable, testable, fast. Covers email, phone, URLs, and location patterns deterministically |
+
+---
+
+## Setup & Installation
+
+### Prerequisites
+- Python 3.10 or higher
+- An OpenAI or Google Gemini API key _(or run fully offline in `mock` mode — no API key required)_
+
+### 1. Clone & create virtual environment
+
+```bash
+git clone https://github.com/YOUR_USERNAME/smart-resume-screener.git
+cd smart-resume-screener
+
+python3 -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+```
+
+### 2. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```env
+# Run fully offline with no API key (uses deterministic mock scorer):
+LLM_PROVIDER=mock
+
+# --- OR use OpenAI ---
+LLM_PROVIDER=openai
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-4o-mini
+
+# --- OR use Google Gemini ---
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-1.5-flash
+
+# Scoring threshold: candidates with score >= this value are shortlisted
+SCORE_THRESHOLD=7.0
+```
+
+### 4. Run the application
+
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+- **Web UI**: [http://localhost:8000](http://localhost:8000)
+- **Interactive API docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+---
+
+## Running Tests
+
+```bash
+pytest -v
+```
+
+Expected output (37 tests, all passing):
+
+```
+tests/test_api.py ......                                       [ 16%]
+tests/test_api_contract.py .......                             [ 35%]
+tests/test_blind_mode.py ..                                    [ 40%]
+tests/test_eval.py .                                           [ 43%]
+tests/test_extraction_accuracy.py .....                        [ 56%]
+tests/test_parser.py .......                                   [ 75%]
+tests/test_robustness.py .....                                 [ 89%]
+tests/test_scoring_logic.py ....                               [100%]
+
+======================== 37 passed in 0.58s =========================
+```
+
+Test coverage includes:
+- **Extraction accuracy**: zero-hallucination on clean resumes, 2-column PDF layout, 3-run determinism
+- **Scoring logic**: perfect-match scoring, seniority penalty, 3-run score consistency
+- **Robustness**: empty text, empty JD, corrupt PDF, non-English resume, 5-page resume
+- **API contracts**: HTTP 400/422/502 error paths, response field validation, history endpoint
+- **Blind mode**: PII redaction completeness (name, email, phone, location, URLs), `is_blind_screened` flag persistence
+
+---
+
+## LLM Prompts & Design Rationale
+
+### 1. Extraction Prompt (`app/extraction/extractor.py`)
+
+```
+You are a strict, objective HR data extraction engine.
+Your task is to parse raw resume text and extract candidate data into a structured JSON schema.
+
+CRITICAL CONSTRAINTS - ZERO HALLUCINATION POLICY:
+1. NEVER invent, assume, or extrapolate any information. Every extracted field MUST be
+   explicitly present in the source text.
+2. If a field (e.g. email, phone, graduation_year, summary) is missing or not mentioned,
+   you MUST set it to null.
+3. If an entire section (e.g. Education, Experience, Skills) is absent from the resume,
+   you MUST return an empty list []. DO NOT create fictional degrees, institutions, or companies.
+4. Extract skills ONLY if they are explicitly mentioned anywhere in the resume. Group them:
+   - technical_skills: programming languages, databases, algorithms, protocols.
+   - tools_and_frameworks: frameworks, libraries, cloud platforms, DevOps tools.
+   - soft_skills: (ONLY if explicitly stated in text).
+5. Output must strictly conform to the required JSON schema with 100% fidelity to the input.
+```
+
+**Why this prompt?**
+- The `ZERO HALLUCINATION POLICY` framing is intentional — LLMs default to gap-filling when asked to "extract information." Explicitly naming the failure mode and mandating `null` for absent fields vs. `[]` for absent sections significantly reduces fabricated output.
+- Skills are split into three categories so the scoring engine can weight core technologies separately from general soft-skill claims.
+- `temperature=0.0` is set on all extraction calls to maximize determinism. Running the same resume 3 times produces identical output (validated in `test_extraction_accuracy.py`).
+
+### 2. Scoring Prompt (`app/scoring/scorer.py`)
+
+```
+You are a rigorous, objective Technical Hiring Screener.
+Your job is to evaluate a candidate's structured resume against a specific Job Description (JD).
+
+Scoring Rubric (1.0 to 10.0 scale):
+- 9.0–10.0 (Exceptional Fit): Meets or exceeds all core technical skills, required experience
+  level, and domain expertise with strong project proof.
+- 7.0–8.9 (Strong Fit / Shortlist): Matches all core/critical technical skills; minor gaps
+  in non-essential nice-to-haves.
+- 5.0–6.9 (Moderate / Borderline Fit): Partial skill overlap or slight experience mismatch.
+- 3.0–4.9 (Weak Fit): Substantial gaps in core stack.
+- 1.0–2.9 (Irrelevant / Low Fit): Completely different domain or zero overlap.
+
+Evaluation Instructions:
+1. Objectively identify which JD requirements are met (matched_skills) and which are missing.
+2. Evaluate experience depth and seniority alignment. If the role requires 4+ years and the
+   candidate has < 1 year, heavily penalize the score even if keywords match.
+3. Provide a clear 2-3 sentence justification explicitly mentioning overlapping and missing skills.
+4. Set is_shortlisted to true if match_score >= {threshold}.
+```
+
+**Why this prompt?**
+- An explicit numerical rubric with band descriptors prevents **central tendency bias** — without anchors, models tend to score everything 6–7/10. Concrete examples at each band push the model to use the full range.
+- The seniority penalty instruction addresses the most common false-positive: a junior developer who lists all the right keywords should not score the same as a 5-year senior.
+- The justification instruction requires _specific skills_ by name, making outputs auditable rather than generic filler.
+
+---
+
+## Evaluation Benchmark Results
+
+The project includes a 7-scenario ground-truth test set (`evaluation/dataset.json`) covering the most common screening edge cases.
+
+Run it with:
+```bash
+python evaluation/run_eval.py
+```
+
+| # | Test Scenario | Expected Score | Expected Shortlist | Key Objective |
+|---|---|---|---|---|
+| 1 | Senior Python Dev → Senior Backend Role | 8.5–10.0 | ✅ Yes | Direct match: Python, FastAPI, PostgreSQL, Redis, Docker |
+| 2 | Junior React Dev → Senior Go/K8s Role | 1.0–3.5 | ❌ No | Domain mismatch + seniority gap |
+| 3 | Data Analyst → Computer Vision / C++ Engineer | 3.0–5.0 | ❌ No | Missing PyTorch, C++, OpenCV, CUDA |
+| 4 | Fresh CS Graduate → Junior Backend Role | 7.5–9.0 | ✅ Yes | Strong capstone project with Python/FastAPI |
+| 5 | Full Stack Engineer → Full Stack Developer | 8.0–9.5 | ✅ Yes | Python + React + PostgreSQL exact stack match |
+| 6 | Cloud DevOps Engineer → Cloud Infrastructure | 8.5–10.0 | ✅ Yes | AWS, Terraform, Kubernetes 100% overlap |
+| 7 | Node.js Developer → AWS/K8s Backend Role | 4.0–6.0 | ❌ No | Backend experience but missing Go/K8s/AWS |
+
+---
+
+## API Reference
+
+Full interactive spec available at `/docs` when the server is running.
+
+### `POST /api/screen`
+Accepts `multipart/form-data`. Primary screening endpoint.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `resume_file` | File | One of these two | PDF or TXT file upload |
+| `resume_text` | string | One of these two | Raw resume text |
+| `job_description` | string | ✅ | Job requirements |
+| `blind_mode` | boolean | No (default: false) | Enable PII redaction before LLM |
+
+### `POST /api/screen-json`
+JSON body version of `/api/screen`. Same fields.
+
+### `GET /api/history`
+Returns all previous screening results from SQLite.
+
+### `GET /health`
+Returns system status and active LLM provider.
+
+---
+
+## Blind Screening Mode
+
+One well-documented problem with AI hiring tools is that LLMs can exhibit demographic bias from names, locations, and profile links at the top of a resume. Blind Screening Mode addresses this directly:
+
+1. `ResumeAnonymizer.redact_pii()` strips: **name, email, phone, physical location, LinkedIn URL, GitHub URL** — before any LLM call
+2. Redaction placeholders are inserted so the document structure remains intact
+3. The LLM sees and scores **only the redacted text**
+4. The candidate's real name is re-attached to the API response **after** scoring, so the UI still identifies the candidate
+5. A visible badge appears on the results card when active
+6. The `is_blind_screened` flag is stored in SQLite for audit trail
+
+---
+
+## Project Structure
+
+```
+smart-resume-screener/
+├── app/
+│   ├── api/routes.py          # FastAPI endpoints
+│   ├── extraction/
+│   │   ├── extractor.py       # LLM structured extraction + zero-hallucination prompt
+│   │   └── contact_parser.py  # Deterministic regex: email, phone, LinkedIn, GitHub
+│   ├── parsing/
+│   │   ├── pdf_parser.py      # pdfplumber + pypdf text extraction
+│   │   └── anonymizer.py      # PII redaction engine for blind screening mode
+│   ├── scoring/scorer.py      # LLM fit scoring + deterministic mock rubric
+│   ├── storage/db.py          # SQLite persistence layer
+│   ├── models/
+│   │   ├── resume.py          # StructuredResume Pydantic schema
+│   │   └── scoring.py         # ScoringResult Pydantic schema
+│   ├── config.py              # Settings via pydantic-settings + .env
+│   └── main.py                # FastAPI app entry point
+├── evaluation/
+│   ├── dataset.json           # 7-case ground-truth benchmark
+│   └── run_eval.py            # Benchmark runner
+├── sample_data/               # Synthetic PDF resumes for testing (not real people)
+├── static/index.html          # Single-file web UI
+├── tests/                     # 37 automated tests
+├── .env.example               # Environment variable template (no secrets)
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## Technical Interview Q&A
+
+| Question | Answer |
+|---|---|
+| **Why not cosine similarity / embeddings?** | Embeddings lose fine-grained distinctions (e.g. "5 yrs Python" vs "6 months Python") and cannot explicitly enumerate _missing_ skills or construct a human-readable justification. |
+| **How do you handle multi-column resumes?** | Standard line-by-line readers interleave columns. `pdfplumber` analyzes word bounding boxes, preserving logical reading order across columns. |
+| **Why Structured Outputs instead of "return JSON" in the prompt?** | Free-text JSON responses frequently have markdown wrapping, trailing commas, or missing schema keys. Native structured outputs guarantee schema compliance at the token generation layer. |
+| **Why SQLite instead of PostgreSQL / MongoDB?** | The assignment is scoped to single-node execution and local review. SQLite has zero network latency, zero container overhead, and full ACID compliance in one file. |
+| **How do you prevent hallucination in extraction?** | Three layers: (1) explicit `null`/`[]` rules in the system prompt for absent fields, (2) `temperature=0.0`, (3) deterministic contact override that runs regex on the raw text and overwrites any LLM-missed email/phone. |
 
 ---
 
