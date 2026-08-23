@@ -1,7 +1,5 @@
 # Smart Resume Screener
 
-> 🎥 **Demo Video**: _[Add Loom/YouTube link here after recording]_
-
 A resume screening tool built as a technical assignment. You paste (or upload) a resume and a job description, and it tells you how well the candidate fits, which specific requirements they meet, which they're missing, and why — with a 1–10 score and a shortlist decision.
 
 ---
