@@ -32,6 +32,10 @@ class ScoringResult(BaseModel):
     justification: str = Field(
         description="2-3 concise sentences summarizing why this score was awarded and whether to interview"
     )
+    is_blind_screened: bool = Field(
+        default=False,
+        description="True if personal identifying information was redacted prior to scoring"
+    )
 
 
 class ScreeningResponse(BaseModel):
@@ -39,3 +43,4 @@ class ScreeningResponse(BaseModel):
     job_title_or_snippet: str
     scoring: ScoringResult
     structured_resume: dict
+    is_blind_screened: bool = False

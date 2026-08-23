@@ -9,6 +9,7 @@ from app.config import settings
 from app.models.resume import StructuredResume
 from app.models.scoring import ScoringResult, ScreeningResponse
 from app.parsing.pdf_parser import extract_text_from_file, clean_extracted_text
+from app.parsing.anonymizer import ResumeAnonymizer
 from app.parsing.exceptions import (
     ParsingError,
     EmptyDocumentError,
@@ -30,6 +31,7 @@ class TextExtractRequest(BaseModel):
 class TextScreenRequest(BaseModel):
     resume_text: str
     job_description: str
+    blind_mode: bool = False
 
 
 def _get_raw_text(
@@ -120,13 +122,15 @@ async def screen_candidate(
     job_description: str = Form(...),
     resume_file: Optional[UploadFile] = File(None),
     resume_text: Optional[str] = Form(None),
+    blind_mode: bool = Form(False),
 ):
     """End-to-end screening endpoint:
     1. Parses resume text from uploaded PDF/text.
-    2. Extracts structured resume JSON.
-    3. Evaluates candidate fit against the Job Description.
-    4. Persists the evaluation in SQLite.
-    5. Returns fit score, matched/missing skills, and justification.
+    2. If blind_mode=True, redacts candidate PII before LLM extraction and scoring.
+    3. Extracts structured resume JSON.
+    4. Evaluates candidate fit against the Job Description.
+    5. Persists the evaluation in SQLite.
+    6. Returns fit score, matched/missing skills, justification, and blind screening indicator.
     """
     if not job_description or not job_description.strip():
         raise HTTPException(
@@ -136,10 +140,19 @@ async def screen_candidate(
 
     raw_text = _get_raw_text(file=resume_file, text=resume_text)
 
+    # Handle Blind Screening Mode
+    real_candidate_name = None
+    real_identities = {}
+    text_to_process = raw_text
+
+    if blind_mode:
+        text_to_process, real_identities = ResumeAnonymizer.redact_pii(raw_text)
+        real_candidate_name = real_identities.get("candidate_name")
+
     # 1. Extract Structured Data
     extractor = ResumeExtractor()
     try:
-        structured_resume = extractor.extract(raw_text)
+        structured_resume = extractor.extract(text_to_process)
     except Exception as e:
         logger.error(f"Extraction failed: {e}", exc_info=True)
         raise HTTPException(
@@ -151,6 +164,7 @@ async def screen_candidate(
     scorer = ResumeScorer()
     try:
         scoring_result = scorer.score(structured_resume, job_description)
+        scoring_result.is_blind_screened = blind_mode
     except Exception as e:
         logger.error(f"Scoring failed: {e}", exc_info=True)
         raise HTTPException(
@@ -158,10 +172,15 @@ async def screen_candidate(
             detail=f"Failed to score resume: {str(e)}"
         )
 
+    # Re-attach real candidate name for recruiter UI
+    candidate_name = real_candidate_name or structured_resume.candidate_name
+    if candidate_name.startswith("[CANDIDATE_NAME_REDACTED]"):
+        candidate_name = real_identities.get("candidate_name") or "Candidate (Blind Screened)"
+
     # 3. Persist to SQLite
     try:
         save_screening(
-            candidate_name=structured_resume.candidate_name,
+            candidate_name=candidate_name,
             match_score=scoring_result.match_score,
             is_shortlisted=scoring_result.is_shortlisted,
             verdict=scoring_result.verdict,
@@ -171,15 +190,17 @@ async def screen_candidate(
             experience_fit_summary=scoring_result.experience_fit_summary,
             job_description=job_description,
             structured_resume=structured_resume.model_dump(),
+            is_blind_screened=blind_mode,
         )
     except Exception as e:
         logger.warning(f"Database save error (non-fatal): {e}")
 
     return ScreeningResponse(
-        candidate_name=structured_resume.candidate_name,
+        candidate_name=candidate_name,
         job_title_or_snippet=job_description.split("\n")[0][:100],
         scoring=scoring_result,
         structured_resume=structured_resume.model_dump(),
+        is_blind_screened=blind_mode,
     )
 
 
@@ -194,14 +215,28 @@ async def screen_candidate_json(payload: TextScreenRequest):
 
     raw_text = _get_raw_text(text=payload.resume_text)
 
+    # Handle Blind Screening Mode
+    real_candidate_name = None
+    real_identities = {}
+    text_to_process = raw_text
+
+    if payload.blind_mode:
+        text_to_process, real_identities = ResumeAnonymizer.redact_pii(raw_text)
+        real_candidate_name = real_identities.get("candidate_name")
+
     extractor = ResumeExtractor()
-    structured_resume = extractor.extract(raw_text)
+    structured_resume = extractor.extract(text_to_process)
 
     scorer = ResumeScorer()
     scoring_result = scorer.score(structured_resume, payload.job_description)
+    scoring_result.is_blind_screened = payload.blind_mode
+
+    candidate_name = real_candidate_name or structured_resume.candidate_name
+    if candidate_name.startswith("[CANDIDATE_NAME_REDACTED]"):
+        candidate_name = real_identities.get("candidate_name") or "Candidate (Blind Screened)"
 
     save_screening(
-        candidate_name=structured_resume.candidate_name,
+        candidate_name=candidate_name,
         match_score=scoring_result.match_score,
         is_shortlisted=scoring_result.is_shortlisted,
         verdict=scoring_result.verdict,
@@ -211,13 +246,15 @@ async def screen_candidate_json(payload: TextScreenRequest):
         experience_fit_summary=scoring_result.experience_fit_summary,
         job_description=payload.job_description,
         structured_resume=structured_resume.model_dump(),
+        is_blind_screened=payload.blind_mode,
     )
 
     return ScreeningResponse(
-        candidate_name=structured_resume.candidate_name,
+        candidate_name=candidate_name,
         job_title_or_snippet=payload.job_description.split("\n")[0][:100],
         scoring=scoring_result,
         structured_resume=structured_resume.model_dump(),
+        is_blind_screened=payload.blind_mode,
     )
 
 

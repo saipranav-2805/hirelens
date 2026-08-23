@@ -34,9 +34,15 @@ def init_db():
                 experience_fit_summary TEXT,
                 job_description_snippet TEXT NOT NULL,
                 structured_resume TEXT,
+                is_blind_screened BOOLEAN DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        # Safe migration if table exists without column
+        try:
+            conn.execute("ALTER TABLE screenings ADD COLUMN is_blind_screened BOOLEAN DEFAULT 0")
+        except sqlite3.OperationalError:
+            pass  # Column already exists
         conn.commit()
 
 
@@ -51,6 +57,7 @@ def save_screening(
     experience_fit_summary: str,
     job_description: str,
     structured_resume: Optional[Dict[str, Any]] = None,
+    is_blind_screened: bool = False,
 ) -> int:
     """Inserts a screening record and returns the new row ID."""
     jd_snippet = job_description[:200] + "..." if len(job_description) > 200 else job_description
@@ -63,8 +70,8 @@ def save_screening(
                 candidate_name, match_score, is_shortlisted, verdict,
                 matched_skills, missing_skills, justification,
                 experience_fit_summary, job_description_snippet,
-                structured_resume, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                structured_resume, is_blind_screened, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 candidate_name,
@@ -77,6 +84,7 @@ def save_screening(
                 experience_fit_summary,
                 jd_snippet,
                 json.dumps(structured_resume) if structured_resume else None,
+                1 if is_blind_screened else 0,
                 datetime.now(timezone.utc).isoformat(),
             ),
         )
@@ -97,6 +105,7 @@ def get_all_screenings(limit: int = 50) -> List[Dict[str, Any]]:
         for r in rows:
             item = dict(r)
             item["is_shortlisted"] = bool(item["is_shortlisted"])
+            item["is_blind_screened"] = bool(item.get("is_blind_screened", 0))
             item["matched_skills"] = json.loads(item["matched_skills"]) if item["matched_skills"] else []
             item["missing_skills"] = json.loads(item["missing_skills"]) if item["missing_skills"] else []
             if item.get("structured_resume"):
