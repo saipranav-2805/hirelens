@@ -9,8 +9,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # LLM Provider selection: "openai", "gemini", or "mock" (offline demo)
-    llm_provider: Literal["openai", "gemini", "mock"] = "openai"
+    # LLM Provider selection: "openai", "gemini", or "mock" (offline demo / zero-setup)
+    llm_provider: Literal["openai", "gemini", "mock"] = "mock"
 
     # OpenAI configuration
     openai_api_key: str = ""
