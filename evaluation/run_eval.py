@@ -10,7 +10,10 @@ import sys
 import argparse
 from typing import Dict, Any, List
 
-from app.config import settings
+# Allow `python evaluation/run_eval.py` from the repo root without PYTHONPATH.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app.config import settings  # noqa: E402
 from app.extraction.extractor import ResumeExtractor
 from app.scoring.scorer import ResumeScorer
 from app.models.resume import StructuredResume
