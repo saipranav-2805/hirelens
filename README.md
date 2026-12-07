@@ -1,275 +1,140 @@
-# Smart Resume Screener
+# HireLens
 
-A resume screening tool built as a technical assignment. You paste (or upload) a resume and a job description, and it tells you how well the candidate fits, which specific requirements they meet, which they're missing, and why — with a 1–10 score and a shortlist decision.
+**Explainable AI resume screening.** Give it a resume (PDF or text) and a job description. It returns a 1–10 fit score, a shortlist decision, which requirements the candidate meets and misses, and a plain-English reason for the score. Blind mode removes the candidate's name and contact details before the AI sees anything.
 
----
+[![CI](https://github.com/saipranav-2805/hirelens/actions/workflows/ci.yml/badge.svg)](https://github.com/saipranav-2805/hirelens/actions/workflows/ci.yml)
 
-## What It Does
+**Live demo:** https://smart-resume-screener-1-363b.onrender.com
+(free hosting: the first request after a quiet period takes about a minute while the server wakes up)
 
-1. **Extracts** structured data from the resume (skills, experience, education, contact info) using an LLM locked to a strict JSON schema — no hallucination allowed
-2. **Scores** the candidate against the job description on a 1–10 scale using a rubric-anchored prompt, with matched/missing skills listed explicitly
-3. **Explains** the score in plain language derived from the actual data — not a generic template
-4. **Blind Screening Mode** — optionally strips the candidate's name, email, phone, location, and profile links before the LLM sees anything, so the score is based purely on skills and experience, not identity markers
+![HireLens result: score, shortlist decision, justification, matched and missing skills](docs/images/result.png)
 
-Results are stored in SQLite and shown in the web UI history, scoped to your browser session (contact details are not stored).
+## Measured results
 
----
+Benchmarked on 25 labelled resume and job-description pairs, each run twice with `gemini-3.5-flash-lite` ([full method, per-case table and limitations](docs/benchmarks.md)):
 
-## Architecture
+| | |
+|---|---|
+| Correct shortlist decisions | **25 / 25** in both passes (precision 100%, recall 100%) |
+| Ranking agreement with expected order (Spearman ρ) | **0.89** |
+| Time per resume | **2.5 s** median, 5.4 s p95 |
+| Cost per resume (Gemini paid-tier prices) | **$0.0017** (about $1.70 per 1,000) |
+| Same input twice | 24 / 25 identical scores, 0 decisions changed |
+
+The first benchmark run found a real bias: an overqualified senior engineer was rejected for "retention risk". I changed the scoring prompt, added a test for the rule, and reran the benchmark. The [before and after](docs/benchmarks.md#prompt-fix-overqualification-before--after) shows the fix and its side effects. The data is small and synthetic, and the labels are mine rather than a recruiter's, which the benchmark doc states up front.
+
+## How it works
 
 ```
-┌─────────────────────────────────────────┐
-│  Resume (PDF upload or pasted text)     │
-└─────────────────┬───────────────────────┘
-                  │
-          [If Blind Mode ON]
-                  │
-                  ▼
-┌─────────────────────────────────────────┐
-│  ResumeAnonymizer                       │
-│  Strips name, email, phone, location,   │
-│  LinkedIn, GitHub from the text.        │
-│  Saves real identity separately.        │
-└─────────────────┬───────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────┐
-│  PDF/Text Extraction Engine             │
-│  pdfplumber (multi-column layout)       │
-│  + pypdf fallback                       │
-└─────────────────┬───────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────┐
-│  LLM Structured Extraction              │
-│  Pydantic JSON Schema — zero halluc.    │
-│  + regex override for email/phone       │
-│  → StructuredResume object              │
-└────────┬────────────────────────────────┘
-         │
-         │   ┌─────────────────────────┐
-         │   │  Job Description (text) │
-         │   └────────────┬────────────┘
-         │                │
-         ▼                ▼
-┌─────────────────────────────────────────┐
-│  Fit Scoring Engine                     │
-│  Gemini rubric prompt                   │
-│  (verdict recomputed in code)           │
-│  → score, verdict, matched_skills,      │
-│     missing_skills, justification       │
-└─────────────────┬───────────────────────┘
-                  │
-          [Re-attach real name if Blind Mode]
-                  │
-                  ▼
-┌─────────────────────────────────────────┐
-│  FastAPI Response + SQLite + Web UI     │
-└─────────────────────────────────────────┘
+Resume (PDF / text)
+   │
+   ├─ PDF text extraction ......... pdfplumber, pypdf fallback
+   ├─ Blind mode (on in the UI) ... regex redaction of name, email, phone, location, links
+   │
+   ▼
+Gemini call 1: extraction ......... resume → validated JSON (skills, experience, education)
+   │                                 schema-enforced output, "never invent a field" prompt
+   ▼
+Gemini call 2: scoring ............ structured resume + job description → score,
+   │                                 matched / missing skills, justification (rubric prompt)
+   ▼
+Post-processing in code ........... clamp score, recompute shortlist and verdict from the
+                                    threshold, re-attach the real name after blind scoring
 ```
 
----
+## AI engineering decisions
 
-## Tech Stack
+- **Structured output, not free text.** Both Gemini calls use a Pydantic schema as `response_schema`, so the API returns validated objects. A malformed response is a clear 502 error, never a crash or a half-filled result.
+- **The model doesn't make the final decision.** Gemini gives the score. The shortlist flag and the verdict are recomputed in code from that score and the configured threshold, so they can never contradict each other.
+- **Rubric-anchored scoring.** The prompt defines what each score band means and how to treat seniority gaps. It also forbids penalising overqualification or guessing at candidates' motives, a rule the benchmark showed was needed.
+- **No made-up data.** The extraction prompt requires null or empty values for anything missing. Contact details the model leaves empty are filled in by deterministic regex, never by the model guessing.
+- **Blind mode that is tested.** A unit test captures the exact text sent to Gemini and asserts that the name, email, phone and links are absent.
+- **Failures are explained.** Gemini errors map to specific responses: bad or missing key (503), rate limit (429), timeout (504), overloaded (retried twice with backoff, then 503). Each carries a message the UI shows.
+- **Measured, not claimed.** `evaluation/run_eval.py` reports accuracy, precision and recall, ranking correlation, latency percentiles, token usage, cost and run-to-run variation, and saves the raw output.
 
-| Component | Choice | Reason |
-|---|---|---|
-| **Backend** | FastAPI + Uvicorn | Native async, auto-generated API docs at `/docs`, clean Pydantic integration |
-| **PDF Parsing** | `pdfplumber` + `pypdf` fallback | `pdfplumber` works with bounding boxes, not raw line order — multi-column layouts don't get scrambled |
-| **LLM Output** | Pydantic Structured Outputs | Forces the LLM to return a valid schema at the token level — no markdown-wrapped JSON, no missing keys |
-| **Scoring** | Single-pass pipeline, no agents | This is one comparison task. LangGraph/CrewAI would add latency and debugging overhead for no benefit here |
-| **Database** | SQLite (stdlib `sqlite3`) | Zero setup, zero containers, single file. Perfectly adequate for local screening and demo |
-| **PII Redaction** | Regex + first-line heuristic | Covers all structured PII (email, phone, URLs, location) deterministically and is easy to test |
+## Tech stack
 
----
+| Area | Choice |
+|---|---|
+| AI model | Google Gemini (`gemini-3.5-flash-lite`) via `google-genai`, temperature 0 |
+| Backend | Python 3.11, FastAPI, Pydantic v2 |
+| PDF parsing | pdfplumber with pypdf fallback |
+| Storage | SQLite: per-browser-session history, contact details never stored |
+| Frontend | A single HTML file (no build step) |
+| Quality | pytest (70 tests, no network), ruff, mypy, pip-audit, GitHub Actions CI |
+| Hosting | Render (free plan) |
 
-## Setup
+## Screenshots
 
-### Requirements
-- Python 3.11
-- A Google Gemini API key (free tier works): [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+| Input (blind mode on by default) | Session history |
+|---|---|
+| ![Input form](docs/images/input.png) | ![History table](docs/images/history.png) |
 
-### Steps
+## Run it locally
+
+You need Python 3.11 and a free Gemini API key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
 
 ```bash
-git clone https://github.com/saipranav-2805/smart-resume-screener.git
-cd smart-resume-screener
-
+git clone https://github.com/saipranav-2805/hirelens.git
+cd hirelens
 python3.11 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-pip install -r requirements-dev.txt   # app + test/lint tools (use requirements.txt for the app only)
-
-cp .env.example .env            # then set GEMINI_API_KEY in .env
-```
-
-All settings (model, timeouts, input limits, CORS) are documented in [`.env.example`](.env.example).
-With `APP_ENV=production` the server refuses to start if `GEMINI_API_KEY` is missing or `CORS_ORIGINS` is `*`.
-
-Then start the server:
-
-```bash
+source venv/bin/activate              # Windows: venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env                  # then put your key in GEMINI_API_KEY
 uvicorn app.main:app --reload --port 8000
 ```
 
-- Web UI: [http://localhost:8000](http://localhost:8000)
-- API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+Open http://localhost:8000 for the app, or http://localhost:8000/docs for the API.
 
-If the AI call fails, the API says why: missing/invalid key (503), quota or rate limit (429), timeout (504), malformed model output (502).
+All settings are in [`.env.example`](.env.example): model, threshold, timeouts and input limits. With `APP_ENV=production`, the server refuses to start if the API key is missing or CORS allows every site.
 
----
-
-## Tests and checks
+## Tests and benchmark
 
 ```bash
-pytest -q          # 69 tests, no network: Gemini responses are faked, temporary database
-ruff check .       # lint
-mypy               # type-check
+pytest -q                              # 70 tests; Gemini is faked, so no key or network needed
+ruff check . && mypy                   # lint and type-check
+python evaluation/run_eval.py --repeat 2   # live benchmark, needs GEMINI_API_KEY (about 6 min on the free tier)
 ```
 
-CI (GitHub Actions) runs all of the above plus `pip-audit`, and checks that a production config without an API key refuses to start.
+CI runs lint, type-check, tests and a dependency audit on every pull request. It also checks that a production config without a key refuses to start.
 
-| Test file | Covers |
+| Test file | What it proves |
 |---|---|
-| `test_parsing.py` | PDF/TXT/MD parsing, 2-column and 5-page PDFs, empty/scanned/corrupt files, contact regexes |
-| `test_scoring.py` | Verdict bands, score clamping, shortlist recomputed in code, prompt contents, contact back-fill |
-| `test_blind_mode.py` | PII redaction, and proof that Gemini never receives PII in blind mode |
-| `test_llm_client.py` | Gemini errors: quota (429), bad key, unavailable model, timeout, 503 retries, empty/malformed output |
-| `test_api.py` | End-to-end `/api/screen`, input limits (413), error responses, per-session history, production config |
+| `test_parsing.py` | PDF/TXT parsing incl. 2-column and multi-page PDFs; empty, scanned and corrupt files fail cleanly |
+| `test_scoring.py` | Verdict bands, score clamping, shortlist recomputed in code, prompt rules, benchmark dataset format |
+| `test_blind_mode.py` | PII redaction, and that Gemini never receives PII in blind mode |
+| `test_llm_client.py` | Every Gemini failure type maps to the right error; retries; malformed output |
+| `test_api.py` | End-to-end screening, input size limits, error responses, history isolated per session |
 
-The automated tests never call the real Gemini API. Real-model quality is measured with the evaluation runner (needs `GEMINI_API_KEY`).
+## API
 
----
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/screen` | Form fields: `resume_file` (PDF/TXT, max 5 MB) or `resume_text`; `job_description`; `blind_mode` (default `false` in the API, on in the UI). Send an `X-Session-Id` header to save the result to that session's history. |
+| `GET /api/history` | Past results for the `X-Session-Id` session |
+| `GET /health` | Status, model in use, whether a key is configured |
 
-## LLM Prompts
+## Limitations
 
-### Extraction — `app/extraction/extractor.py`
+- The benchmark has 25 synthetic cases, and no recruiter has reviewed the labels. It catches big mistakes; it doesn't prove production accuracy.
+- Scores cluster at the extremes: most good candidates get 9.5. The tool separates fit from no fit well, but separates "good" from "excellent" poorly.
+- Scanned (image-only) PDFs are rejected, because there is no OCR.
+- On the free Gemini tier Google may use the inputs to improve its products, so don't screen real candidates' resumes with a free key.
+- On the free Render plan, history is lost whenever the server restarts.
 
-```
-You are a strict, objective HR data extraction engine.
-Your task is to parse raw resume text and extract candidate data into a structured JSON schema.
-
-CRITICAL CONSTRAINTS - ZERO HALLUCINATION POLICY:
-1. NEVER invent, assume, or extrapolate any information. Every extracted field MUST be
-   explicitly present in the source text.
-2. If a field (email, phone, graduation_year, summary) is missing, set it to null.
-3. If an entire section is absent, return an empty list []. Do NOT create fictional
-   degrees, companies, or roles.
-4. Extract skills ONLY if explicitly mentioned. Group them:
-   - technical_skills: languages, databases, algorithms, protocols
-   - tools_and_frameworks: frameworks, libraries, cloud, DevOps
-   - soft_skills: only if explicitly stated in the text
-5. Output must strictly conform to the JSON schema.
-```
-
-Why it's written this way: LLMs fill gaps by default when you ask them to "extract" something. Naming this failure mode directly and mandating `null` vs `[]` depending on the situation cuts hallucinated output significantly. `temperature=0.0` is also set — running the same resume three times gives identical output (test: `test_extraction_accuracy.py::test_extraction_determinism_3_runs`).
-
-### Scoring — `app/scoring/scorer.py`
+## Project structure
 
 ```
-You are a rigorous, objective Technical Hiring Screener.
-Evaluate the candidate's resume against the job description.
-
-Scoring Rubric (1.0–10.0):
-- 9–10: Meets or exceeds all core requirements with strong project evidence
-- 7–8.9: Matches all core skills; minor gaps in non-critical areas
-- 5–6.9: Partial match or slight experience level mismatch
-- 3–4.9: Substantial gaps in core stack
-- 1–2.9: Completely different domain or zero overlap
-
-Instructions:
-1. List which JD requirements are met (matched_skills) and which are missing.
-2. If the role needs 4+ years and the candidate has under 1, penalize heavily
-   even if the keywords match.
-3. Write a 2–3 sentence justification naming the specific skills that drove the score.
-4. Set is_shortlisted = true if match_score >= {threshold}.
+app/
+  llm.py                  Gemini client: structured output, timeouts, retries, error mapping, token usage
+  extraction/extractor.py Resume → structured JSON (prompt + regex contact back-fill)
+  scoring/scorer.py       Rubric scoring prompt; verdict and shortlist recomputed in code
+  parsing/                PDF/text parsing and blind-mode anonymiser
+  api/routes.py           /api/screen and /api/history
+  storage/db.py           SQLite history per session
+  config.py, main.py      Settings with production checks; app, error handlers, static UI
+evaluation/               25-case dataset, benchmark runner, raw results
+docs/benchmarks.md        Benchmark method and results
+static/index.html         Web UI
+tests/                    70 automated tests
 ```
-
-Why it's written this way: Without explicit score bands, models cluster around 6–7/10 for almost everything (central tendency bias). The rubric forces the model to anchor to something concrete. The seniority instruction exists because keyword-matching alone over-scores junior candidates — a 6-month dev who lists "Python, FastAPI, PostgreSQL" should not score the same as a 5-year senior.
-
----
-
-## Evaluation Benchmark
-
-7 test scenarios covering the most common edge cases in resume screening. Run with:
-
-```bash
-python evaluation/run_eval.py
-```
-
-| # | Resume → Role | Expected Score | Shortlist | What's Being Tested |
-|---|---|---|---|---|
-| 1 | Senior Python Dev → Senior Backend | 8.5–10 | ✅ Yes | Direct stack match: Python, FastAPI, PostgreSQL, Redis, Docker |
-| 2 | Junior React Dev → Senior Go/K8s | 1–3.5 | ❌ No | Domain mismatch + seniority gap |
-| 3 | Data Analyst → Computer Vision / C++ | 3–5 | ❌ No | Missing PyTorch, C++, OpenCV, CUDA entirely |
-| 4 | CS Graduate → Junior Backend | 7.5–9 | ✅ Yes | Good capstone, Python/FastAPI, no experience penalty |
-| 5 | Full Stack Engineer → Full Stack Role | 8–9.5 | ✅ Yes | Python + React + PostgreSQL exact match |
-| 6 | DevOps Engineer → Cloud Infrastructure | 8.5–10 | ✅ Yes | AWS, Terraform, Kubernetes 100% overlap |
-| 7 | Node.js Dev → AWS/K8s Backend | 4–6 | ❌ No | Backend experience but wrong stack (no Go, K8s, AWS) |
-
----
-
-## API Reference
-
-Full spec at `/docs` when the server is running.
-
-**`POST /api/screen`** — main endpoint, accepts `multipart/form-data`
-
-| Field | Type | Notes |
-|---|---|---|
-| `resume_file` | File | PDF or TXT — provide this or `resume_text` |
-| `resume_text` | string | Raw text — provide this or `resume_file` |
-| `job_description` | string | Required |
-| `blind_mode` | boolean | Default false. Strips PII before LLM sees the resume |
-
-**`GET /api/history`**: returns past results for the caller's session (send the same `X-Session-Id` header used with `/api/screen`)
-
-**`GET /health`** — server status and active LLM provider
-
----
-
-## Blind Screening Mode
-
-AI hiring tools have a well-documented bias problem: names, locations, and university names at the top of a resume can influence the model's score in ways unrelated to the candidate's actual skills. Blind Screening Mode addresses this by redacting identity before any LLM call:
-
-- Name, email, phone, physical location, LinkedIn URL, and GitHub URL are stripped
-- Replaced with neutral placeholders so the document structure stays intact
-- The LLM only sees technical skills, work history, and education
-- The candidate's real name is re-attached to the result *after* scoring, so the UI still shows who it is
-- A badge appears on the results card when it was used: _"Scored in Blind Mode — Identifying personal information was redacted prior to LLM evaluation"_
-- `is_blind_screened` is stored in SQLite on every run for audit purposes
-
----
-
-## Project Structure
-
-```
-smart-resume-screener/
-├── app/
-│   ├── api/routes.py              # FastAPI endpoints (/screen, /history, /health)
-│   ├── extraction/
-│   │   ├── extractor.py           # LLM extraction with zero-hallucination prompt
-│   │   └── contact_parser.py      # Regex fallback for email, phone, LinkedIn, GitHub
-│   ├── parsing/
-│   │   ├── pdf_parser.py          # pdfplumber + pypdf, multi-column layout support
-│   │   └── anonymizer.py          # PII redaction for blind screening
-│   ├── scoring/scorer.py          # Scoring engine (Gemini rubric prompt)
-│   ├── storage/db.py              # SQLite read/write
-│   ├── models/
-│   │   ├── resume.py              # StructuredResume Pydantic model
-│   │   └── scoring.py             # ScoringResult Pydantic model
-│   ├── llm.py                     # Shared LLM client: timeouts, retry, error mapping, token usage
-│   ├── config.py                  # .env settings + production validation
-│   └── main.py                    # App entry point, static file serving
-├── evaluation/
-│   ├── dataset.json               # 7-case ground-truth benchmark
-│   └── run_eval.py                # Benchmark runner
-├── sample_data/                   # Synthetic test resumes (not real people)
-├── static/index.html              # Web UI (single file)
-├── tests/                         # 69 automated tests (5 files)
-├── .env.example                   # Config template — copy to .env
-├── requirements.txt               # Runtime dependencies (pinned)
-├── requirements-dev.txt           # Test, lint and audit tools
-└── README.md
-```
-
