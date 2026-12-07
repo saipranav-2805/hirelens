@@ -10,11 +10,9 @@ import re
 from typing import Optional
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, UploadFile, status
-from pydantic import BaseModel
 
 from app.config import settings
 from app.extraction.extractor import ResumeExtractor
-from app.models.resume import StructuredResume
 from app.models.scoring import ScreeningResponse
 from app.parsing.anonymizer import ResumeAnonymizer
 from app.parsing.exceptions import CorruptedFileError, EmptyDocumentError, ParsingError, ScannedPDFError
@@ -26,16 +24,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 SESSION_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]{8,64}$")
-
-
-class TextExtractRequest(BaseModel):
-    resume_text: str
-
-
-class TextScreenRequest(BaseModel):
-    resume_text: str
-    job_description: str
-    blind_mode: bool = False
 
 
 def _valid_session_id(session_id: Optional[str]) -> Optional[str]:
@@ -156,23 +144,6 @@ def _run_screening(raw_text: str, job_description: str, blind_mode: bool, sessio
     )
 
 
-@router.post("/extract", response_model=StructuredResume, summary="Extract structured data from resume")
-def extract_resume(
-    resume_file: Optional[UploadFile] = File(None),
-    resume_text: Optional[str] = Form(None),
-):
-    """Parses a resume (PDF file or text) and extracts structured skills, experience, and education."""
-    raw_text = _get_raw_text(file=resume_file, text=resume_text)
-    return ResumeExtractor().extract(raw_text)
-
-
-@router.post("/extract-json", response_model=StructuredResume, summary="Extract structured data from JSON payload")
-def extract_resume_json(payload: TextExtractRequest):
-    """Direct JSON endpoint to parse raw resume text into structured fields."""
-    raw_text = _get_raw_text(text=payload.resume_text)
-    return ResumeExtractor().extract(raw_text)
-
-
 @router.post("/screen", response_model=ScreeningResponse, summary="Screen resume against Job Description")
 def screen_candidate(
     job_description: str = Form(...),
@@ -188,14 +159,6 @@ def screen_candidate(
     jd = _validate_jd(job_description)
     raw_text = _get_raw_text(file=resume_file, text=resume_text)
     return _run_screening(raw_text, jd, blind_mode, _valid_session_id(x_session_id))
-
-
-@router.post("/screen-json", response_model=ScreeningResponse, summary="Screen candidate using raw JSON payload")
-def screen_candidate_json(payload: TextScreenRequest, x_session_id: Optional[str] = Header(None)):
-    """Same as /screen, with a JSON body instead of multipart form data."""
-    jd = _validate_jd(payload.job_description)
-    raw_text = _get_raw_text(text=payload.resume_text)
-    return _run_screening(raw_text, jd, payload.blind_mode, _valid_session_id(x_session_id))
 
 
 @router.get("/history", summary="Retrieve this session's past evaluations")
