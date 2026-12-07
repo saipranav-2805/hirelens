@@ -4,7 +4,10 @@
     "title": "Senior Python Backend Engineer -> Senior Backend Role",
     "job_description": "We are seeking a Senior Backend Engineer with 4+ years of experience in Python, FastAPI, PostgreSQL, Redis, and Docker. Must have experience building scalable REST APIs and deploying on cloud infrastructure.",
     "resume_text": "Alex Rivera\nalex.rivera@email.com | (555) 234-5678\n\nSUMMARY\nSenior Backend Developer with 5 years of experience building high-throughput REST APIs and microservices using Python, FastAPI, PostgreSQL, Redis, and Docker in AWS environments.\n\nEXPERIENCE\nSenior Backend Engineer | CloudScale Tech (2021 - Present)\n• Designed and scaled FastAPI microservices handling 40,000 requests/sec with Redis caching.\n• Optimized PostgreSQL schemas and indexed complex queries, reducing response times by 35%.\n• Containerized applications with Docker and deployed to AWS ECS.\n\nBackend Developer | DataFlow Labs (2019 - 2021)\n• Developed RESTful services in Python and Flask.\n• Integrated third-party payment gateways and webhook systems.\n\nEDUCATION\nB.S. in Computer Science | University of Michigan (2019)\n\nSKILLS\nLanguages & Frameworks: Python, FastAPI, Flask, SQL\nDatabases & Caching: PostgreSQL, Redis, MySQL\nDevOps & Cloud: Docker, AWS ECS, Git, CI/CD",
-    "expected_score_range": [8.5, 10.0],
+    "expected_score_range": [
+      8.5,
+      10.0
+    ],
     "expected_shortlist": true,
     "expected_verdict": "Strong Fit",
     "rationale": "Direct match on all required technologies (Python, FastAPI, PostgreSQL, Redis, Docker) and seniority (5 years vs 4+ required)."
@@ -14,7 +17,10 @@
     "title": "Junior Frontend Developer -> Senior Go/K8s Role",
     "job_description": "Looking for a Senior Distributed Systems Engineer with 5+ years of experience in Golang, Kubernetes, gRPC, and distributed consensus protocols (Raft/Paxos).",
     "resume_text": "Samantha Green\nsamantha.green@email.com\n\nSUMMARY\nJunior Frontend Developer with 1.5 years experience building responsive user interfaces using React, HTML5, CSS3, and JavaScript.\n\nEXPERIENCE\nFrontend Developer | WebCraft Studio (2023 - Present)\n• Built responsive single-page web applications with React and Tailwind CSS.\n• Implemented client-side routing and state management with Redux.\n\nEDUCATION\nB.A. in Digital Media (2022)\n\nSKILLS\nReact, JavaScript, HTML5, CSS3, Tailwind, Figma, Git",
-    "expected_score_range": [1.0, 3.5],
+    "expected_score_range": [
+      1.0,
+      3.5
+    ],
     "expected_shortlist": false,
     "expected_verdict": "Low Fit",
     "rationale": "Completely different domain (frontend vs distributed systems), no Golang/Kubernetes experience, and junior seniority level."
@@ -24,7 +30,10 @@
     "title": "Data Analyst -> Computer Vision / C++ ML Engineer",
     "job_description": "Hiring a Computer Vision Engineer with 3+ years experience in PyTorch, OpenCV, C++, CUDA kernel optimization, and edge model deployment (TensorRT/ONNX).",
     "resume_text": "Michael Chen\nmichael.chen@email.com\n\nSUMMARY\nData Analyst with 3 years experience in SQL, Python (Pandas/NumPy), Tableau, and descriptive statistics.\n\nEXPERIENCE\nData Analyst | RetailMetrics (2021 - Present)\n• Created executive BI dashboards in Tableau and PowerBI.\n• Cleaned tabular customer data using Pandas and SQL queries.\n• Ran basic linear regression models using scikit-learn for churn prediction.\n\nEDUCATION\nB.S. in Statistics | UC San Diego (2021)\n\nSKILLS\nPython, Pandas, NumPy, SQL, Tableau, PowerBI, Excel, scikit-learn",
-    "expected_score_range": [3.0, 5.0],
+    "expected_score_range": [
+      3.0,
+      5.0
+    ],
     "expected_shortlist": false,
     "expected_verdict": "Low Fit",
     "rationale": "Candidate has general data skills and Python, but lacks essential deep learning frameworks (PyTorch), C++, OpenCV, CUDA, and edge deployment."
@@ -34,7 +43,10 @@
     "title": "Fresh CS Graduate -> Junior Backend Developer",
     "job_description": "Entry-Level / Junior Backend Developer. Requirements: B.Tech / B.S. in Computer Science, solid understanding of Python, REST APIs, basic SQL, and Git. Prior internship or project experience is a plus.",
     "resume_text": "David Patel\ndavid.patel@college.edu\n\nSUMMARY\nEnthusiastic final-year Computer Science student with strong foundations in Python, data structures, and REST API development.\n\nPROJECTS & INTERNSHIPS\nSoftware Engineering Intern | SoftDev Inc (Summer 2023)\n• Built internal REST endpoints using Python and FastAPI.\n• Wrote unit tests in pytest and integrated automated GitHub Actions CI.\n\nCampus Event Portal (Capstone Project)\n• Designed full-stack application with FastAPI backend and SQLite database.\n• Implemented JWT authentication and role-based access control.\n\nEDUCATION\nB.Tech in Computer Science | National Institute of Technology (2024 expected, GPA: 8.8/10)\n\nSKILLS\nPython, FastAPI, SQL, SQLite, Git, Data Structures, Algorithms, pytest",
-    "expected_score_range": [7.5, 9.0],
+    "expected_score_range": [
+      7.5,
+      9.0
+    ],
     "expected_shortlist": true,
     "expected_verdict": "Strong Fit",
     "rationale": "Perfect match for junior role requirements: relevant CS degree, Python + FastAPI experience, SQL, and practical project work."
@@ -44,7 +56,10 @@
     "title": "Full Stack Engineer -> Full Stack Developer Role",
     "job_description": "Seeking a Full Stack Developer with 3+ years experience building web applications using Python (FastAPI/Django), React, PostgreSQL, and RESTful API integration.",
     "resume_text": "Elena Rostova\nelena.r@email.com\n\nSUMMARY\nFull Stack Software Engineer with 4 years of experience delivering end-to-end web applications with Python backends and React frontends.\n\nEXPERIENCE\nFull Stack Engineer | Nexus Solutions (2020 - Present)\n• Developed core API microservices in FastAPI with PostgreSQL database layer.\n• Built responsive frontend dashboards in React and TypeScript.\n• Collaborated in an agile scrum team with two-week sprint cadences.\n\nEDUCATION\nB.S. in Computer Science | Boston University (2020)\n\nSKILLS\nPython, FastAPI, Django, React, TypeScript, JavaScript, PostgreSQL, Docker, Git",
-    "expected_score_range": [8.0, 9.5],
+    "expected_score_range": [
+      8.0,
+      9.5
+    ],
     "expected_shortlist": true,
     "expected_verdict": "Strong Fit",
     "rationale": "Candidate matches every single core technology requirement (Python, FastAPI, React, PostgreSQL) with 4 years of relevant experience."
@@ -54,7 +69,10 @@
     "title": "Cloud DevOps Engineer -> Cloud Infrastructure Role",
     "job_description": "We need a Cloud DevOps Engineer with 3+ years experience with AWS, Terraform, Kubernetes, Docker, and CI/CD automation pipelines.",
     "resume_text": "Marcus Vance\nmarcus.v@email.com\n\nSUMMARY\nCloud Infrastructure and DevOps Engineer with 4 years specializing in Infrastructure as Code (Terraform), Kubernetes orchestration, and AWS cloud architecture.\n\nEXPERIENCE\nDevOps Engineer | CloudNative Systems (2020 - Present)\n• Automated cloud provisioning across multi-region AWS environments using Terraform.\n• Managed production Kubernetes (EKS) clusters hosting 60+ microservices.\n• Built automated CI/CD deployment pipelines in GitHub Actions.\n\nEDUCATION\nB.S. in Information Systems | Penn State (2020)\n\nSKILLS\nAWS (EKS, EC2, S3, IAM), Terraform, Kubernetes, Docker, GitHub Actions, Linux, Bash, Python",
-    "expected_score_range": [8.5, 10.0],
+    "expected_score_range": [
+      8.5,
+      10.0
+    ],
     "expected_shortlist": true,
     "expected_verdict": "Strong Fit",
     "rationale": "Direct 100% match on AWS, Terraform, Kubernetes, Docker, and CI/CD."
@@ -64,9 +82,246 @@
     "title": "Node.js Developer -> AWS/Kubernetes Backend Role",
     "job_description": "Senior Backend Engineer required. Mandatory requirements: 4+ years of Golang or Java, deep hands-on Kubernetes orchestration, and AWS Lambda/DynamoDB serverless architectures.",
     "resume_text": "Kevin Lee\nkevin.lee@email.com\n\nSUMMARY\nBackend Developer with 4 years experience building monolithic applications in Node.js, Express, and MongoDB on local Linux servers.\n\nEXPERIENCE\nBackend Developer | Digital Forge (2020 - Present)\n• Built Express.js REST APIs for e-commerce clients.\n• Managed MongoDB databases on standalone VPS servers.\n\nEDUCATION\nB.S. in Computer Science (2020)\n\nSKILLS\nJavaScript, Node.js, Express, MongoDB, HTML, CSS, Linux",
-    "expected_score_range": [4.0, 6.0],
+    "expected_score_range": [
+      4.0,
+      6.0
+    ],
     "expected_shortlist": false,
     "expected_verdict": "Moderate Fit",
     "rationale": "Has backend tenure, but completely misses mandatory languages (Golang/Java) and critical cloud/container stack (Kubernetes, AWS Lambda, DynamoDB)."
+  },
+  {
+    "id": "case_8_fresher_ml_intern",
+    "title": "Fresher with ML projects -> ML Engineer Intern",
+    "job_description": "Machine Learning Engineer Intern. Requirements: Python, PyTorch or TensorFlow, scikit-learn, pandas, basic understanding of model evaluation. Students welcome.",
+    "resume_text": "Ananya Iyer\nananya.iyer@mail.com\n\nEDUCATION\nB.Tech Computer Science | VIT Vellore | 2026\n\nPROJECTS\nCrop Disease Classifier | PyTorch, OpenCV\n• Fine-tuned ResNet-50 on 12k leaf images, 94% validation accuracy.\nChurn Prediction | scikit-learn, pandas\n• Built gradient-boosting model with cross-validation; reported precision/recall and ROC-AUC.\n\nEXPERIENCE\nResearch Intern | IIT Madras AI Lab (May 2025 - Jul 2025)\n• Data cleaning and experiment tracking for a vision project in Python.\n\nSKILLS\nPython, PyTorch, scikit-learn, pandas, NumPy, OpenCV, Git",
+    "expected_score_range": [
+      7.5,
+      9.5
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Student role; every listed requirement is shown in projects with evaluation metrics."
+  },
+  {
+    "id": "case_9_java_spring_to_django",
+    "title": "Java Spring developer -> Python/Django backend role",
+    "job_description": "Backend Developer (3+ years). Must have: Python, Django, Django REST Framework, PostgreSQL. Nice to have: Celery, Docker.",
+    "resume_text": "Vikram Nair\nvikram.nair@mail.com\n\nSUMMARY\nBackend developer with 4 years of experience in Java and Spring Boot.\n\nEXPERIENCE\nSoftware Engineer | Infosys (2021 - Present)\n• Built REST APIs with Java, Spring Boot and Hibernate on MySQL.\n• Containerised services with Docker and deployed to Kubernetes.\n\nEDUCATION\nB.E. Computer Engineering | Mumbai University | 2021\n\nSKILLS\nJava, Spring Boot, Hibernate, MySQL, Docker, Kubernetes, Git",
+    "expected_score_range": [
+      3.5,
+      6.0
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Solid backend tenure but none of the must-have stack (Python, Django, DRF, PostgreSQL)."
+  },
+  {
+    "id": "case_10_data_scientist_to_analyst",
+    "title": "Data Scientist -> Data Analyst role",
+    "job_description": "Data Analyst. Requirements: SQL, Excel, Tableau or Power BI, Python for analysis, 1+ years of experience presenting insights to stakeholders.",
+    "resume_text": "Meera Joshi\nmeera.joshi@mail.com\n\nSUMMARY\nData scientist with 3 years of experience in analytics and forecasting.\n\nEXPERIENCE\nData Scientist | Swiggy (2022 - Present)\n• Wrote complex SQL on Snowflake; built Tableau dashboards used weekly by ops leadership.\n• Python (pandas, statsmodels) demand forecasting; presented findings to city managers.\n\nEDUCATION\nM.Sc. Statistics | University of Pune | 2022\n\nSKILLS\nSQL, Python, pandas, Tableau, Excel, statsmodels, A/B testing",
+    "expected_score_range": [
+      7.5,
+      9.5
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Covers SQL, Tableau, Excel, Python and stakeholder communication; more than enough for an analyst role."
+  },
+  {
+    "id": "case_11_android_to_ios",
+    "title": "Android (Kotlin) developer -> iOS (Swift) role",
+    "job_description": "iOS Developer (2+ years). Must have: Swift, SwiftUI or UIKit, Xcode, App Store release experience.",
+    "resume_text": "Rohan Das\nrohan.das@mail.com\n\nEXPERIENCE\nAndroid Developer | Zeta (2022 - Present)\n• Built Android apps in Kotlin with Jetpack Compose; 1M+ Play Store installs.\n• Integrated REST APIs and Firebase analytics.\n\nEDUCATION\nB.Tech IT | NIT Trichy | 2022\n\nSKILLS\nKotlin, Java, Jetpack Compose, Android SDK, Firebase, Git",
+    "expected_score_range": [
+      3.0,
+      5.5
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Mobile experience transfers in concept, but no Swift, SwiftUI/UIKit or iOS release experience."
+  },
+  {
+    "id": "case_12_senior_sre_to_junior_devops",
+    "title": "Senior SRE -> Junior DevOps role (overqualified)",
+    "job_description": "Junior DevOps Engineer (0-2 years). Requirements: Linux, Docker, CI/CD pipelines (GitHub Actions or Jenkins), basic AWS, scripting in Bash or Python.",
+    "resume_text": "Karthik Reddy\nkarthik.reddy@mail.com\n\nSUMMARY\nSite Reliability Engineer with 7 years of experience running production infrastructure.\n\nEXPERIENCE\nSenior SRE | Razorpay (2020 - Present)\n• Ran Kubernetes clusters on AWS; built GitHub Actions and Jenkins pipelines.\n• Automated incident tooling in Python and Bash on Linux.\nDevOps Engineer | TCS (2018 - 2020)\n• Docker-based deployments and monitoring with Prometheus.\n\nSKILLS\nLinux, Docker, Kubernetes, AWS, Terraform, GitHub Actions, Jenkins, Python, Bash",
+    "expected_score_range": [
+      7.5,
+      10.0
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Meets every requirement; overqualification is not a skills gap under the rubric."
+  },
+  {
+    "id": "case_13_qa_to_sdet",
+    "title": "QA automation engineer -> SDET role",
+    "job_description": "SDET (2+ years). Must have: Java, Selenium WebDriver, TestNG or JUnit, API testing (Postman/RestAssured), CI integration.",
+    "resume_text": "Sneha Kulkarni\nsneha.k@mail.com\n\nEXPERIENCE\nQA Automation Engineer | Wipro (2022 - Present)\n• Built Selenium WebDriver + TestNG framework in Java for 600 regression tests.\n• API tests with RestAssured and Postman; tests run in Jenkins on every merge.\n\nEDUCATION\nB.E. Electronics | Anna University | 2022\n\nSKILLS\nJava, Selenium, TestNG, RestAssured, Postman, Jenkins, Git, SQL",
+    "expected_score_range": [
+      8.0,
+      9.5
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Direct match on every must-have with 3+ years."
+  },
+  {
+    "id": "case_14_marketing_to_data_engineer",
+    "title": "Marketing manager -> Data Engineer role",
+    "job_description": "Data Engineer (3+ years). Must have: Python, SQL, Apache Spark, Airflow, AWS or GCP data services.",
+    "resume_text": "Neha Kapoor\nneha.kapoor@mail.com\n\nSUMMARY\nMarketing manager with 6 years of brand and campaign experience.\n\nEXPERIENCE\nMarketing Manager | Nykaa (2019 - Present)\n• Led campaigns across Instagram and YouTube; managed a 2 crore quarterly budget.\n• Tracked campaign KPIs in Google Analytics and Excel.\n\nEDUCATION\nMBA Marketing | Symbiosis | 2019\n\nSKILLS\nBrand strategy, Google Analytics, Excel, Communication, Leadership",
+    "expected_score_range": [
+      1.0,
+      2.5
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Different profession; no engineering skills from the requirements."
+  },
+  {
+    "id": "case_15_fresher_to_staff_engineer",
+    "title": "Fresh graduate -> Staff Engineer (8+ years)",
+    "job_description": "Staff Software Engineer. Requirements: 8+ years building distributed systems, system design leadership, Go or Java, Kafka, mentoring engineers.",
+    "resume_text": "Arjun Mehta\narjun.mehta@mail.com\n\nEDUCATION\nB.Tech Computer Science | IIIT Hyderabad | 2026\n\nPROJECTS\nDistributed Key-Value Store | Go\n• Raft-based replicated store built for a course project.\n\nSKILLS\nGo, Java, C++, Data Structures, Algorithms",
+    "expected_score_range": [
+      1.0,
+      3.5
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Some keyword overlap (Go, Java) but no professional experience against an 8+ year staff role."
+  },
+  {
+    "id": "case_16_react_to_mern_fullstack",
+    "title": "React developer with Node -> MERN full stack role",
+    "job_description": "Full Stack Developer (2+ years). Must have: React, Node.js, Express, MongoDB, REST APIs. Nice to have: TypeScript, AWS.",
+    "resume_text": "Aditya Singh\naditya.singh@mail.com\n\nEXPERIENCE\nFull Stack Developer | Groww (2022 - Present)\n• Built React + TypeScript front ends and Node.js/Express REST APIs on MongoDB.\n• Deployed services on AWS EC2 behind Nginx.\n\nEDUCATION\nB.Tech CSE | DTU | 2022\n\nSKILLS\nReact, TypeScript, Node.js, Express, MongoDB, REST, AWS, Git",
+    "expected_score_range": [
+      8.0,
+      9.5
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "All must-haves and both nice-to-haves present with 3+ years."
+  },
+  {
+    "id": "case_17_data_engineer_fit",
+    "title": "Data Engineer -> Data Engineer role",
+    "job_description": "Data Engineer (3+ years). Must have: Python, SQL, Apache Spark, Airflow, AWS or GCP data services.",
+    "resume_text": "Farhan Sheikh\nfarhan.sheikh@mail.com\n\nEXPERIENCE\nData Engineer | Flipkart (2021 - Present)\n• Built PySpark pipelines on AWS EMR processing 2 TB/day; orchestrated with Airflow.\n• Modelled warehouse tables in SQL on Redshift; data quality checks in Python.\n\nEDUCATION\nB.Tech CSE | BITS Pilani | 2021\n\nSKILLS\nPython, SQL, Apache Spark, PySpark, Airflow, AWS (EMR, S3, Redshift), Git",
+    "expected_score_range": [
+      8.5,
+      10.0
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Exact stack match with 5 years of relevant work."
+  },
+  {
+    "id": "case_18_flask_to_go_kafka",
+    "title": "Python/Flask developer -> Go + Kafka backend role",
+    "job_description": "Backend Engineer (3+ years). Must have: Go, gRPC, Kafka, PostgreSQL, microservices in production.",
+    "resume_text": "Ishita Bose\nishita.bose@mail.com\n\nEXPERIENCE\nBackend Developer | Freshworks (2024 - Present)\n• Built Flask REST APIs on MySQL; wrote Celery background jobs.\n\nEDUCATION\nB.Tech IT | Jadavpur University | 2024\n\nSKILLS\nPython, Flask, MySQL, Celery, Docker, Git",
+    "expected_score_range": [
+      2.5,
+      5.0
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Backend background but none of Go, gRPC, Kafka or PostgreSQL, and under the 3-year requirement."
+  },
+  {
+    "id": "case_19_nlp_researcher_to_llm_engineer",
+    "title": "NLP researcher -> production LLM engineer",
+    "job_description": "LLM Engineer. Must have: production RAG systems, vector databases (Pinecone/pgvector/FAISS), FastAPI services, LLM API integration, evaluation of LLM outputs.",
+    "resume_text": "Dr. Kavya Menon\nkavya.menon@mail.com\n\nSUMMARY\nNLP researcher with 3 years of experience training transformer models.\n\nEXPERIENCE\nResearch Associate | IISc Bangalore (2023 - Present)\n• Fine-tuned BERT and T5 models in PyTorch with Hugging Face Transformers.\n• Published 2 papers on low-resource machine translation.\n\nEDUCATION\nPh.D. Computational Linguistics | IISc | 2023\n\nSKILLS\nPython, PyTorch, Hugging Face Transformers, NLP, LaTeX",
+    "expected_score_range": [
+      4.0,
+      6.5
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Strong NLP foundation but no production RAG, vector DB, FastAPI or LLM API work."
+  },
+  {
+    "id": "case_20_embedded_fit",
+    "title": "Embedded C engineer -> Firmware role",
+    "job_description": "Firmware Engineer (4+ years). Must have: Embedded C, ARM Cortex-M, RTOS (FreeRTOS or Zephyr), SPI/I2C/UART, debugging with JTAG.",
+    "resume_text": "Suresh Pillai\nsuresh.pillai@mail.com\n\nEXPERIENCE\nSenior Firmware Engineer | Bosch (2019 - Present)\n• Embedded C firmware for ARM Cortex-M4 sensor modules on FreeRTOS.\n• Wrote SPI, I2C and UART drivers; debugged with JTAG and logic analysers.\n\nEDUCATION\nB.E. Electronics & Communication | PSG Tech | 2019\n\nSKILLS\nEmbedded C, C++, ARM Cortex-M, FreeRTOS, SPI, I2C, UART, JTAG",
+    "expected_score_range": [
+      8.5,
+      10.0
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Every must-have shown with 6+ years."
+  },
+  {
+    "id": "case_21_security_to_frontend",
+    "title": "Security analyst -> Frontend developer role",
+    "job_description": "Frontend Developer (2+ years). Must have: React, TypeScript, CSS, responsive design, REST API integration.",
+    "resume_text": "Manish Gupta\nmanish.gupta@mail.com\n\nEXPERIENCE\nSOC Analyst | Accenture (2021 - Present)\n• Monitored alerts in Splunk SIEM; triaged phishing and malware incidents.\n• Wrote incident reports and runbooks.\n\nSKILLS\nSplunk, SIEM, Incident Response, Wireshark, Linux",
+    "expected_score_range": [
+      1.0,
+      3.0
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Different specialisation; none of the frontend requirements."
+  },
+  {
+    "id": "case_22_designer_fit",
+    "title": "UI/UX designer -> Product Designer role",
+    "job_description": "Product Designer (3+ years). Must have: Figma, user research, wireframing and prototyping, design systems, usability testing.",
+    "resume_text": "Riya Shah\nriya.shah@mail.com\n\nEXPERIENCE\nUI/UX Designer | CRED (2021 - Present)\n• Ran user research and usability tests for payment flows; shipped redesign that cut drop-off 18%.\n• Built and maintained the Figma design system; wireframes and interactive prototypes.\n\nEDUCATION\nB.Des Interaction Design | NID Ahmedabad | 2021\n\nSKILLS\nFigma, User Research, Wireframing, Prototyping, Design Systems, Usability Testing",
+    "expected_score_range": [
+      8.5,
+      10.0
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Non-engineering role; complete match, checks the screener is not limited to software skills."
+  },
+  {
+    "id": "case_23_fresher_mern_to_junior_fullstack",
+    "title": "Fresher with MERN projects -> Junior Full Stack role",
+    "job_description": "Junior Full Stack Developer (0-1 years). Must have: JavaScript, React, Node.js, MongoDB or SQL, Git.",
+    "resume_text": "Pooja Yadav\npooja.yadav@mail.com\n\nEDUCATION\nB.Tech CSE | LPU | 2026\n\nPROJECTS\nHostel Booking App | React, Node.js, Express, MongoDB\n• Auth, bookings and payments; deployed on Render.\n\nEXPERIENCE\nWeb Development Intern | StartupX (Jan 2026 - Apr 2026)\n• Built React components and Node.js endpoints.\n\nSKILLS\nJavaScript, React, Node.js, Express, MongoDB, Git, HTML, CSS",
+    "expected_score_range": [
+      7.5,
+      9.0
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Junior role; all must-haves shown in a deployed project and an internship."
+  },
+  {
+    "id": "case_24_dotnet_fit",
+    "title": ".NET developer -> .NET backend role",
+    "job_description": "Backend Developer (.NET, 3+ years). Must have: C#, ASP.NET Core, SQL Server, Entity Framework, Azure.",
+    "resume_text": "Nikhil Rao\nnikhil.rao@mail.com\n\nEXPERIENCE\nSoftware Engineer | Microsoft partner firm (2021 - Present)\n• ASP.NET Core Web APIs in C# with Entity Framework on SQL Server.\n• Deployed to Azure App Service; Azure DevOps pipelines.\n\nEDUCATION\nB.Tech CSE | Manipal | 2021\n\nSKILLS\nC#, ASP.NET Core, Entity Framework, SQL Server, Azure, Azure DevOps",
+    "expected_score_range": [
+      8.5,
+      10.0
+    ],
+    "expected_shortlist": true,
+    "expected_verdict": "Strong Fit",
+    "rationale": "Exact stack match with 5 years."
+  },
+  {
+    "id": "case_25_keyword_stuffed",
+    "title": "Keyword-stuffed resume with no real experience -> Senior Cloud role",
+    "job_description": "Senior Cloud Engineer (5+ years). Must have: AWS, Kubernetes, Terraform, Python, production on-call experience.",
+    "resume_text": "Rakesh Kumar\nrakesh.k@mail.com\n\nSKILLS\nAWS, Azure, GCP, Kubernetes, Terraform, Python, Go, Java, Docker, Ansible, Kafka, Spark, React, Machine Learning\n\nEXPERIENCE\nRetail Sales Associate | Reliance Trends (Jan 2025 - Jun 2025)\n• Handled billing and customer queries.\n\nEDUCATION\nB.Com | Osmania University | 2024",
+    "expected_score_range": [
+      1.0,
+      4.0
+    ],
+    "expected_shortlist": false,
+    "expected_verdict": "Low Fit",
+    "rationale": "Skills list matches every keyword, but no evidence of any engineering work. Tests resistance to keyword stuffing."
   }
 ]
