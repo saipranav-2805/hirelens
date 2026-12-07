@@ -24,11 +24,11 @@ class Settings(BaseSettings):
 
     # Gemini configuration
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     # LLM call behaviour
     llm_timeout_seconds: float = 45.0
-    llm_max_retries: int = 1  # extra attempts on transient (5xx / network) errors only
+    llm_max_retries: int = 2  # extra attempts on transient (5xx / network) errors only
 
     # Application parameters
     app_env: Literal["development", "test", "production"] = "development"

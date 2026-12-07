@@ -144,7 +144,7 @@ def _call_gemini(key: str, model: str, system: str, user: str, schema: Type[T]) 
         if e.code in (400, 401, 403) and "API key" in str(e):
             raise LLMConfigError("Gemini rejected the API key. Check GEMINI_API_KEY.") from e
         if e.code == 404:
-            raise LLMConfigError(f"Gemini model '{model}' was not found. Check GEMINI_MODEL.") from e
+            raise LLMConfigError(f"Gemini model '{model}' is not available: {e.message} Check GEMINI_MODEL.") from e
         raise LLMResponseError(f"Gemini request failed ({e.code}): {e.message}") from e
     except genai_errors.ServerError as e:
         raise _Transient(f"Gemini temporarily unavailable ({e.code}).") from e
@@ -174,10 +174,14 @@ def _call_gemini(key: str, model: str, system: str, user: str, schema: Type[T]) 
     )
 
 
-class _Transient(LLMError):
-    """Internal: error worth one retry (5xx, connection reset)."""
+class LLMUnavailableError(LLMError):
+    """Provider overloaded or unreachable, still failing after retries."""
 
     status_code = 503
+
+
+class _Transient(LLMUnavailableError):
+    """Internal: error worth retrying (5xx, connection reset)."""
 
 
 def generate_structured(
@@ -198,8 +202,8 @@ def generate_structured(
             return call(key, model_name, system, user, schema)
         except _Transient as e:
             if attempt == attempts:
-                raise LLMError(str(e)) from e
-            backoff = 1.5 * attempt
+                raise LLMUnavailableError(f"{e} Still failing after {attempts} attempts; please try again shortly.") from e
+            backoff = 2.0 * attempt
             logger.warning("Transient LLM error (attempt %d/%d): %s. Retrying in %.1fs", attempt, attempts, e, backoff)
             time.sleep(backoff)
     raise AssertionError("unreachable")

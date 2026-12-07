@@ -112,7 +112,7 @@ LLM_PROVIDER=mock
 # Google Gemini:
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=...            # https://aistudio.google.com/apikey
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 
 # OpenAI:
 LLM_PROVIDER=openai
