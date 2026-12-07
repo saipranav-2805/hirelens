@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.parsing.anonymizer import ResumeAnonymizer
 
-client = TestClient(app)
+client = TestClient(app, headers={"X-Session-Id": "test-session-0001"})
 
 
 def test_anonymizer_redacts_all_pii():

@@ -9,7 +9,7 @@ from app.models.resume import StructuredResume, ContactInfo, SkillSet, WorkExper
 from app.models.scoring import ScoringResult
 from app.storage.db import init_db
 
-client = TestClient(app)
+client = TestClient(app, headers={"X-Session-Id": "test-session-0001"})
 
 
 @pytest.fixture(autouse=True)
