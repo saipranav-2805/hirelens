@@ -11,7 +11,7 @@ A resume screening tool built as a technical assignment. You paste (or upload) a
 3. **Explains** the score in plain language derived from the actual data — not a generic template
 4. **Blind Screening Mode** — optionally strips the candidate's name, email, phone, location, and profile links before the LLM sees anything, so the score is based purely on skills and experience, not identity markers
 
-All results are stored in SQLite and visible in the web UI history.
+Results are stored in SQLite and shown in the web UI history, scoped to your browser session (contact details are not stored).
 
 ---
 
@@ -54,8 +54,8 @@ All results are stored in SQLite and visible in the web UI history.
          ▼                ▼
 ┌─────────────────────────────────────────┐
 │  Fit Scoring Engine                     │
-│  LLM rubric prompt (or deterministic    │
-│  mock for offline use)                  │
+│  Gemini rubric prompt                   │
+│  (verdict recomputed in code)           │
 │  → score, verdict, matched_skills,      │
 │     missing_skills, justification       │
 └─────────────────┬───────────────────────┘
@@ -86,80 +86,58 @@ All results are stored in SQLite and visible in the web UI history.
 ## Setup
 
 ### Requirements
-- Python 3.10+
-- OpenAI or Google Gemini API key — **or** run fully offline using `LLM_PROVIDER=mock` (no key needed)
+- Python 3.11
+- A Google Gemini API key (free tier works): [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
 ### Steps
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/smart-resume-screener.git
+git clone https://github.com/saipranav-2805/smart-resume-screener.git
 cd smart-resume-screener
 
-python3 -m venv venv
+python3.11 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # app + test/lint tools (use requirements.txt for the app only)
 
-cp .env.example .env
+cp .env.example .env            # then set GEMINI_API_KEY in .env
 ```
 
-Edit `.env` — choose one:
-
-```env
-# Offline mode, no API key needed:
-LLM_PROVIDER=mock
-
-# OpenAI:
-LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o-mini
-
-# Google Gemini:
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-1.5-flash
-
-SCORE_THRESHOLD=7.0
-```
+All settings (model, timeouts, input limits, CORS) are documented in [`.env.example`](.env.example).
+With `APP_ENV=production` the server refuses to start if `GEMINI_API_KEY` is missing or `CORS_ORIGINS` is `*`.
 
 Then start the server:
 
 ```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --port 8000
 ```
 
 - Web UI: [http://localhost:8000](http://localhost:8000)
 - API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
+If the AI call fails, the API says why: missing/invalid key (503), quota or rate limit (429), timeout (504), malformed model output (502).
+
 ---
 
-## Tests
+## Tests and checks
 
 ```bash
-pytest -v
+pytest -q          # 69 tests, no network: Gemini responses are faked, temporary database
+ruff check .       # lint
+mypy               # type-check
 ```
 
-37 tests, all passing:
+CI (GitHub Actions) runs all of the above plus `pip-audit`, and checks that a production config without an API key refuses to start.
 
-```
-tests/test_api.py ......                       [ 16%]
-tests/test_api_contract.py .......             [ 35%]
-tests/test_blind_mode.py ..                    [ 40%]
-tests/test_eval.py .                           [ 43%]
-tests/test_extraction_accuracy.py .....        [ 56%]
-tests/test_parser.py .......                   [ 75%]
-tests/test_robustness.py .....                 [ 89%]
-tests/test_scoring_logic.py ....               [100%]
+| Test file | Covers |
+|---|---|
+| `test_parsing.py` | PDF/TXT/MD parsing, 2-column and 5-page PDFs, empty/scanned/corrupt files, contact regexes |
+| `test_scoring.py` | Verdict bands, score clamping, shortlist recomputed in code, prompt contents, contact back-fill |
+| `test_blind_mode.py` | PII redaction, and proof that Gemini never receives PII in blind mode |
+| `test_llm_client.py` | Gemini errors: quota (429), bad key, unavailable model, timeout, 503 retries, empty/malformed output |
+| `test_api.py` | End-to-end `/api/screen`, input limits (413), error responses, per-session history, production config |
 
-======================== 37 passed in 0.58s =========================
-```
-
-What's covered:
-- Extraction: no hallucination, 2-column PDF, 3-run determinism
-- Scoring: perfect match, seniority penalty, score consistency
-- Robustness: empty input, corrupt PDF, non-English resume, 5-page resume
-- API: 400/422/502 error paths, response schema validation, history endpoint
-- Blind mode: all PII categories redacted, `is_blind_screened` flag persisted
+The automated tests never call the real Gemini API. Real-model quality is measured with the evaluation runner (needs `GEMINI_API_KEY`).
 
 ---
 
@@ -244,9 +222,7 @@ Full spec at `/docs` when the server is running.
 | `job_description` | string | Required |
 | `blind_mode` | boolean | Default false. Strips PII before LLM sees the resume |
 
-**`POST /api/screen-json`** — same as above but JSON body instead of form data
-
-**`GET /api/history`** — returns all past screening results from SQLite
+**`GET /api/history`**: returns past results for the caller's session (send the same `X-Session-Id` header used with `/api/screen`)
 
 **`GET /health`** — server status and active LLM provider
 
@@ -277,21 +253,23 @@ smart-resume-screener/
 │   ├── parsing/
 │   │   ├── pdf_parser.py          # pdfplumber + pypdf, multi-column layout support
 │   │   └── anonymizer.py          # PII redaction for blind screening
-│   ├── scoring/scorer.py          # Scoring engine (LLM rubric + offline mock)
+│   ├── scoring/scorer.py          # Scoring engine (Gemini rubric prompt)
 │   ├── storage/db.py              # SQLite read/write
 │   ├── models/
 │   │   ├── resume.py              # StructuredResume Pydantic model
 │   │   └── scoring.py             # ScoringResult Pydantic model
-│   ├── config.py                  # .env settings via pydantic-settings
+│   ├── llm.py                     # Shared LLM client: timeouts, retry, error mapping, token usage
+│   ├── config.py                  # .env settings + production validation
 │   └── main.py                    # App entry point, static file serving
 ├── evaluation/
 │   ├── dataset.json               # 7-case ground-truth benchmark
 │   └── run_eval.py                # Benchmark runner
 ├── sample_data/                   # Synthetic test resumes (not real people)
 ├── static/index.html              # Web UI (single file)
-├── tests/                         # 37 automated tests
+├── tests/                         # 69 automated tests (5 files)
 ├── .env.example                   # Config template — copy to .env
-├── requirements.txt
+├── requirements.txt               # Runtime dependencies (pinned)
+├── requirements-dev.txt           # Test, lint and audit tools
 └── README.md
 ```
 

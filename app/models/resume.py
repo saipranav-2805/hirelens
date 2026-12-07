@@ -5,6 +5,7 @@ when extracting information from raw resume text.
 """
 
 from typing import List, Optional
+
 from pydantic import BaseModel, Field
 
 

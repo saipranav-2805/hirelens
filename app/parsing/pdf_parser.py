@@ -6,21 +6,22 @@ relationships across columns, with a fallback to `pypdf` if needed.
 
 import io
 import re
-from typing import Union, BinaryIO
+from typing import BinaryIO, Union
+
 import pdfplumber
 import pypdf
 
 from app.parsing.exceptions import (
-    ParsingError,
-    EmptyDocumentError,
     CorruptedFileError,
+    EmptyDocumentError,
+    ParsingError,
     ScannedPDFError,
 )
 
 
 def clean_extracted_text(text: str) -> str:
     """Cleans and normalizes extracted resume text.
-    
+
     - Replaces weird unicode characters (e.g. smart quotes, weird bullets).
     - Collapses excessive blank lines.
     - Strips leading/trailing whitespace.
@@ -47,9 +48,9 @@ def clean_extracted_text(text: str) -> str:
 
 def extract_text_from_pdf_stream(pdf_file: Union[BinaryIO, bytes]) -> str:
     """Extracts raw text from a PDF byte stream or file object.
-    
+
     Attempts extraction via `pdfplumber` first. If extraction fails, attempts `pypdf`.
-    
+
     Raises:
         EmptyDocumentError: If file has 0 bytes.
         ScannedPDFError: If PDF has pages but contains no readable text layer.
@@ -73,7 +74,7 @@ def extract_text_from_pdf_stream(pdf_file: Union[BinaryIO, bytes]) -> str:
             if len(pdf.pages) == 0:
                 raise EmptyDocumentError("PDF document has 0 pages.")
 
-            for page_num, page in enumerate(pdf.pages, start=1):
+            for _page_num, page in enumerate(pdf.pages, start=1):
                 page_text = page.extract_text(layout=True) or page.extract_text()
                 if page_text:
                     extracted_pages.append(page_text)
@@ -85,12 +86,12 @@ def extract_text_from_pdf_stream(pdf_file: Union[BinaryIO, bytes]) -> str:
             if reader.is_encrypted:
                 raise CorruptedFileError("PDF is password protected and cannot be read.")
 
-            for page in reader.pages:
-                text = page.extract_text()
+            for pdf_page in reader.pages:
+                text = pdf_page.extract_text()
                 if text:
                     extracted_pages.append(text)
         except Exception as fallback_error:
-            raise CorruptedFileError(f"Failed to parse PDF document: {str(e)} (fallback: {str(fallback_error)})")
+            raise CorruptedFileError(f"Failed to parse PDF document: {str(e)} (fallback: {str(fallback_error)})") from e
 
     full_text = "\n\n".join(extracted_pages)
     cleaned = clean_extracted_text(full_text)

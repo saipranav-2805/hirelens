@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, type-check, test, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Type-check (mypy)
+        run: mypy
+      - name: Tests (pytest, no network; Gemini responses are faked)
+        run: pytest -q
+      - name: Dependency audit (pip-audit)
+        run: pip-audit -r requirements.txt
+      - name: Production config without an API key must refuse to start
+        run: |
+          if APP_ENV=production GEMINI_API_KEY= python -c "import app.main" 2>/dev/null; then
+            echo "Expected startup to fail without GEMINI_API_KEY"; exit 1
+          fi

@@ -1,22 +1,18 @@
-# Web Framework & Server
-fastapi>=0.110.0
-uvicorn[standard]>=0.28.0
-python-multipart>=0.0.9
+# Runtime dependencies (pinned; tested on Python 3.11)
 
-# Data Validation & Settings Management
-pydantic>=2.6.0
-pydantic-settings>=2.2.0
-python-dotenv>=1.0.1
+# Web framework & server
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
 
-# Document Parsing
-pdfplumber>=0.10.0
-pypdf>=4.1.0
+# Validation & settings
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
 
-# LLM Providers (OpenAI-compatible / Gemini)
-openai>=1.14.0
-google-genai>=0.1.0
+# Document parsing
+pdfplumber==0.11.11
+pypdf==7.3.0
 
-# Testing & Utilities
-pytest>=8.0.0
-httpx>=0.27.0
-reportlab>=4.1.0
+# LLM
+google-genai==3.7.0

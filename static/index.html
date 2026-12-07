@@ -864,7 +864,7 @@
       <div class="brand-tag">SMART RESUME SCREENER</div>
       <div class="status-pills">
         <span class="pill active" id="sys-status">● SYSTEM READY</span>
-        <span class="pill" id="provider-pill">PROVIDER: MOCK / LLM</span>
+        <span class="pill" id="provider-pill">MODEL: …</span>
       </div>
     </div>
 
@@ -1052,13 +1052,37 @@
     let countAnimFrame = null;
 
     // Toast Notification Manager
+    // Per-tab session id: history is scoped to this browser session only.
+    const SESSION_ID = (() => {
+      try {
+        let id = sessionStorage.getItem('screener_session_id');
+        if (!id) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
+          sessionStorage.setItem('screener_session_id', id);
+        }
+        return id;
+      } catch (e) {
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+      }
+    })();
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function errorMessage(err, fallback) {
+      const d = err && err.detail;
+      if (Array.isArray(d)) return d.map(x => x.msg || JSON.stringify(x)).join('; ');
+      return d || fallback;
+    }
+
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-root');
       const toast = document.createElement('div');
       toast.className = `toast toast-${type}`;
       
       const icon = type === 'error' ? '✗' : (type === 'success' ? '✓' : 'ℹ');
-      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -1131,12 +1155,13 @@
       try {
         const response = await fetch('/api/screen', {
           method: 'POST',
+          headers: { 'X-Session-Id': SESSION_ID },
           body: formData
         });
 
         if (!response.ok) {
-          const err = await response.json();
-          throw new Error(err.detail || 'Evaluation failed.');
+          const err = await response.json().catch(() => ({}));
+          throw new Error(errorMessage(err, `Evaluation failed (HTTP ${response.status}).`));
         }
 
         const data = await response.json();
@@ -1266,7 +1291,7 @@
 
     async function loadHistory() {
       try {
-        const res = await fetch('/api/history');
+        const res = await fetch('/api/history', { headers: { 'X-Session-Id': SESSION_ID } });
         if (!res.ok) return;
         rawHistoryData = await res.json();
         renderHistoryTable();
@@ -1299,14 +1324,14 @@
       tbody.innerHTML = filtered.map(item => `
         <tr>
           <td>
-            <strong style="color: var(--text-primary);">${item.candidate_name}</strong>
+            <strong style="color: var(--text-primary);">${escapeHtml(item.candidate_name)}</strong>
             ${item.is_blind_screened ? '<span style="font-size: 0.65rem; background: rgba(229, 162, 60, 0.15); color: var(--accent-amber); padding: 2px 5px; border-radius: 3px; margin-left: 6px;">🛡️ Blind</span>' : ''}
           </td>
-          <td><span style="font-weight: 700; color: ${item.match_score >= 7 ? 'var(--verdict-pass)' : (item.match_score < 5.5 ? 'var(--verdict-fail)' : 'var(--accent-amber)')};">${item.match_score}</span>/10</td>
-          <td><span class="verdict-stamp ${item.is_shortlisted ? 'stamp-pass' : 'stamp-fail'}" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;">${item.verdict}</span></td>
+          <td><span style="font-weight: 700; color: ${item.match_score >= 7 ? 'var(--verdict-pass)' : (item.match_score < 5.5 ? 'var(--verdict-fail)' : 'var(--accent-amber)')};">${escapeHtml(item.match_score)}</span>/10</td>
+          <td><span class="verdict-stamp ${item.is_shortlisted ? 'stamp-pass' : 'stamp-fail'}" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;">${escapeHtml(item.verdict)}</span></td>
           <td>${item.is_shortlisted ? '✓ Yes' : '✗ No'}</td>
-          <td>${(item.matched_skills || []).slice(0, 3).join(', ') || '-'}</td>
-          <td>${(item.missing_skills || []).slice(0, 3).join(', ') || '-'}</td>
+          <td>${escapeHtml((item.matched_skills || []).slice(0, 3).join(', ') || '-')}</td>
+          <td>${escapeHtml((item.missing_skills || []).slice(0, 3).join(', ') || '-')}</td>
         </tr>
       `).join('');
     }
@@ -1316,7 +1341,9 @@
         const res = await fetch('/health');
         if (res.ok) {
           const data = await res.json();
-          document.getElementById('provider-pill').textContent = `PROVIDER: ${data.llm_provider.toUpperCase()}`;
+          document.getElementById('provider-pill').textContent = data.api_key_configured
+            ? `MODEL: ${data.llm_model}`
+            : 'MODEL: not configured (set GEMINI_API_KEY)';
         }
       } catch (e) {}
     }

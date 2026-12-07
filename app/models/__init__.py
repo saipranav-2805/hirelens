@@ -1,6 +1,6 @@
 """Models package exports."""
 
-from app.models.resume import Education, WorkExperience, SkillSet, ContactInfo, StructuredResume
+from app.models.resume import ContactInfo, Education, SkillSet, StructuredResume, WorkExperience
 from app.models.scoring import ScoringResult, ScreeningResponse
 
 __all__ = [

@@ -20,3 +20,5 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+.mypy_cache/
+.ruff_cache/

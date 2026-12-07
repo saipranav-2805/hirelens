@@ -6,12 +6,13 @@ prior to LLM scoring to mitigate demographic and identity bias.
 """
 
 import re
-from typing import Tuple, Dict, Optional
+from typing import Dict, Optional, Tuple
+
 from app.extraction.contact_parser import (
     extract_email,
-    extract_phone,
-    extract_linkedin,
     extract_github,
+    extract_linkedin,
+    extract_phone,
 )
 
 
@@ -63,16 +64,17 @@ class ResumeAnonymizer:
         # 5. Redact Candidate Name
         name_to_redact = candidate_name
         if not name_to_redact:
-            lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
+            lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
             if lines:
-                first_line = re.sub(r"[|•].*", "", lines[0]).strip()
+                first_line = re.sub(r"\s+", " ", re.sub(r"[|•].*", "", lines[0])).strip()
                 if 2 < len(first_line) <= 50 and not any(kw in first_line.upper() for kw in ["RESUME", "CV", "CURRICULUM"]):
                     name_to_redact = first_line
                     identities["candidate_name"] = name_to_redact
 
         if name_to_redact:
             name_parts = [p.strip() for p in name_to_redact.split() if len(p.strip()) > 2]
-            anonymized = re.sub(rf"\b{re.escape(name_to_redact)}\b", "[CANDIDATE_NAME_REDACTED]", anonymized, flags=re.IGNORECASE)
+            name_regex = r"\s+".join(re.escape(p) for p in name_to_redact.split())
+            anonymized = re.sub(rf"\b{name_regex}\b", "[CANDIDATE_NAME_REDACTED]", anonymized, flags=re.IGNORECASE)
             for part in name_parts:
                 anonymized = re.sub(rf"\b{re.escape(part)}\b", "[NAME_REDACTED]", anonymized, flags=re.IGNORECASE)
 

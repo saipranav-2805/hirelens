@@ -6,6 +6,7 @@ to prevent LLM omission or hallucination.
 
 import re
 from typing import Optional
+
 from app.models.resume import ContactInfo
 
 
