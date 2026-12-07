@@ -11,7 +11,7 @@ A resume screening tool built as a technical assignment. You paste (or upload) a
 3. **Explains** the score in plain language derived from the actual data — not a generic template
 4. **Blind Screening Mode** — optionally strips the candidate's name, email, phone, location, and profile links before the LLM sees anything, so the score is based purely on skills and experience, not identity markers
 
-All results are stored in SQLite and visible in the web UI history.
+Results are stored in SQLite and shown in the web UI history, scoped to your browser session (contact details are not stored).
 
 ---
 
@@ -86,80 +86,75 @@ All results are stored in SQLite and visible in the web UI history.
 ## Setup
 
 ### Requirements
-- Python 3.10+
-- OpenAI or Google Gemini API key — **or** run fully offline using `LLM_PROVIDER=mock` (no key needed)
+- Python 3.11 (3.10+ works for the app; the test PDFs need `reportlab`, which requires 3.10+)
+- A Google Gemini or OpenAI API key, **or** none at all with `LLM_PROVIDER=mock` (rule-based keyword matching, no AI)
 
 ### Steps
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/smart-resume-screener.git
+git clone https://github.com/saipranav-2805/smart-resume-screener.git
 cd smart-resume-screener
 
-python3 -m venv venv
+python3.11 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # app + test/lint tools (use requirements.txt for the app only)
 
 cp .env.example .env
 ```
 
-Edit `.env` — choose one:
+Edit `.env`: choose one:
 
 ```env
-# Offline mode, no API key needed:
+# Offline mode, no API key, no AI (keyword rules):
 LLM_PROVIDER=mock
+
+# Google Gemini:
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=...            # https://aistudio.google.com/apikey
+GEMINI_MODEL=gemini-2.5-flash
 
 # OpenAI:
 LLM_PROVIDER=openai
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL=gpt-4o-mini
-
-# Google Gemini:
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-1.5-flash
-
-SCORE_THRESHOLD=7.0
 ```
+
+All settings (timeouts, input limits, CORS) are documented in [`.env.example`](.env.example).
+With `APP_ENV=production` the server refuses to start if the provider is `mock`, the API key is missing, or `CORS_ORIGINS` is `*`.
 
 Then start the server:
 
 ```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --port 8000
 ```
 
 - Web UI: [http://localhost:8000](http://localhost:8000)
 - API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
+If the AI call fails, the API says why: missing/invalid key (503), quota or rate limit (429), timeout (504), malformed model output (502).
+
 ---
 
-## Tests
+## Tests and checks
 
 ```bash
-pytest -v
+pytest -q          # 71 tests, offline: always uses the mock provider and a temporary database
+ruff check .       # lint
+mypy               # type-check
 ```
 
-37 tests, all passing:
-
-```
-tests/test_api.py ......                       [ 16%]
-tests/test_api_contract.py .......             [ 35%]
-tests/test_blind_mode.py ..                    [ 40%]
-tests/test_eval.py .                           [ 43%]
-tests/test_extraction_accuracy.py .....        [ 56%]
-tests/test_parser.py .......                   [ 75%]
-tests/test_robustness.py .....                 [ 89%]
-tests/test_scoring_logic.py ....               [100%]
-
-======================== 37 passed in 0.58s =========================
-```
+CI (GitHub Actions) runs all of the above plus `pip-audit` and a Docker build on every push and pull request.
 
 What's covered:
-- Extraction: no hallucination, 2-column PDF, 3-run determinism
-- Scoring: perfect match, seniority penalty, score consistency
-- Robustness: empty input, corrupt PDF, non-English resume, 5-page resume
-- API: 400/422/502 error paths, response schema validation, history endpoint
-- Blind mode: all PII categories redacted, `is_blind_screened` flag persisted
+- Parsing: empty, corrupt, scanned and multi-page PDFs, 2-column layouts, non-English text
+- Mock extraction/scoring: no invented skills or experience, determinism, seniority penalty
+- LLM client (with faked provider responses): quota, invalid key, unknown model, timeout, retry on 5xx, empty or malformed output
+- API: input limits (413), error responses, response schema, per-session history isolation
+- Config: production refuses unsafe settings
+- Blind mode: PII categories redacted, flag persisted
+
+Note: the automated tests never call a real LLM. Real-model quality is measured separately with the evaluation runner below.
 
 ---
 
@@ -246,7 +241,7 @@ Full spec at `/docs` when the server is running.
 
 **`POST /api/screen-json`** — same as above but JSON body instead of form data
 
-**`GET /api/history`** — returns all past screening results from SQLite
+**`GET /api/history`**: returns past results for the caller's session (send the same `X-Session-Id` header used with `/api/screen`)
 
 **`GET /health`** — server status and active LLM provider
 
@@ -282,16 +277,18 @@ smart-resume-screener/
 │   ├── models/
 │   │   ├── resume.py              # StructuredResume Pydantic model
 │   │   └── scoring.py             # ScoringResult Pydantic model
-│   ├── config.py                  # .env settings via pydantic-settings
+│   ├── llm.py                     # Shared LLM client: timeouts, retry, error mapping, token usage
+│   ├── config.py                  # .env settings + production validation
 │   └── main.py                    # App entry point, static file serving
 ├── evaluation/
 │   ├── dataset.json               # 7-case ground-truth benchmark
 │   └── run_eval.py                # Benchmark runner
 ├── sample_data/                   # Synthetic test resumes (not real people)
 ├── static/index.html              # Web UI (single file)
-├── tests/                         # 37 automated tests
+├── tests/                         # 71 automated tests
 ├── .env.example                   # Config template — copy to .env
-├── requirements.txt
+├── requirements.txt               # Runtime dependencies (pinned)
+├── requirements-dev.txt           # Test, lint and audit tools
 └── README.md
 ```
 

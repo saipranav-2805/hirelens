@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, type-check, test, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Type-check (mypy)
+        run: mypy
+      - name: Tests (pytest, offline mock provider)
+        run: pytest -q
+      - name: Benchmark runs (mock)
+        run: python evaluation/run_eval.py --output-md /tmp/eval_results.md
+      - name: Dependency audit (pip-audit)
+        run: pip-audit -r requirements.txt
+
+  docker:
+    name: Docker image builds and refuses bad production config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t resume-screener:ci .
+      - name: Production start without an API key must fail
+        run: |
+          if docker run --rm -e APP_ENV=production -e LLM_PROVIDER=gemini resume-screener:ci \
+               python -c "import app.main"; then
+            echo "Expected startup to fail without GEMINI_API_KEY"; exit 1
+          fi
+      - name: Development start serves /health
+        run: |
+          docker run -d --name app -p 8000:8000 -e APP_ENV=development -e LLM_PROVIDER=mock resume-screener:ci
+          for i in $(seq 1 20); do curl -fs localhost:8000/health && exit 0; sleep 1; done
+          docker logs app; exit 1
