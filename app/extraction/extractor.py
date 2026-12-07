@@ -8,12 +8,12 @@ to the `StructuredResume` Pydantic schema without hallucinations.
 import logging
 import re
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import List, Optional, Tuple
 
 from app.config import settings
-from app.models.resume import StructuredResume, ContactInfo, SkillSet, WorkExperience, Education
 from app.extraction.contact_parser import parse_contact_info
 from app.llm import LLMResult, generate_structured
+from app.models.resume import Education, SkillSet, StructuredResume, WorkExperience
 
 logger = logging.getLogger(__name__)
 
@@ -40,23 +40,21 @@ _YEAR_RANGE = re.compile(
 def _years_from_date_ranges(section_text: str, current_year: Optional[int] = None) -> float:
     """Sums year ranges like '2019 - 2021' or '2021 - Present', merging overlaps."""
     current_year = current_year or datetime.now().year
-    spans = []
+    spans: List[Tuple[int, int]] = []
     for start, end in _YEAR_RANGE.findall(section_text):
         s_year = int(start)
         e_year = current_year if not end[0].isdigit() else int(end)
         if s_year <= e_year:
             spans.append((s_year, max(e_year, s_year)))
     spans.sort()
-    total, cur_start, cur_end = 0, None, None
+    total = 0
+    merged: List[List[int]] = []
     for a, b in spans:
-        if cur_end is None or a > cur_end:
-            if cur_end is not None:
-                total += cur_end - cur_start
-            cur_start, cur_end = a, b
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
         else:
-            cur_end = max(cur_end, b)
-    if cur_end is not None:
-        total += cur_end - cur_start
+            merged.append([a, b])
+    total = sum(b - a for a, b in merged)
     return float(total)
 
 
@@ -101,7 +99,7 @@ class ResumeExtractor:
 
     def _extract_mock(self, raw_text: str) -> StructuredResume:
         """Deterministic rule-based extraction for offline testing and verification.
-        
+
         Strictly extracts ONLY what is present in the source text without inventing anything.
         """
         lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
@@ -170,7 +168,7 @@ class ResumeExtractor:
         if exp_match:
             exp_text = exp_match.group(1).strip()
             # Split into job blocks by bullet points or company patterns
-            role_lines = [l.strip() for l in exp_text.splitlines() if l.strip()]
+            role_lines = [ln.strip() for ln in exp_text.splitlines() if ln.strip()]
             current_role = None
             current_company = None
             current_duration = None
@@ -189,7 +187,7 @@ class ResumeExtractor:
                             key_responsibilities=current_bullets
                         ))
                         current_bullets = []
-                    
+
                     parts = [p.strip() for p in re.split(r"[|@-]", line) if p.strip()]
                     current_role = parts[0] if parts else "Software Engineer"
                     current_company = parts[1] if len(parts) > 1 else "Company"
@@ -211,7 +209,7 @@ class ResumeExtractor:
         edu_match = re.search(r"(?:EDUCATION|ACADEMIC BACKGROUND)[:\s\n]+(.*?)(?=\n[A-Z\s]{4,}|\Z)", raw_text, re.DOTALL | re.IGNORECASE)
         if edu_match:
             edu_text = edu_match.group(1).strip()
-            edu_lines = [l.strip() for l in edu_text.splitlines() if l.strip()]
+            edu_lines = [ln.strip() for ln in edu_text.splitlines() if ln.strip()]
             for line in edu_lines:
                 # Find degree keywords
                 degree = line

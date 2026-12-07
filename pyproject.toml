@@ -1,0 +1,18 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["venv", "sample_data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = [
+    "E501",  # long lines are mostly LLM prompt text; readability over wrapping
+    "B008",  # FastAPI's File()/Form()/Header() defaults are the documented pattern
+]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["app", "evaluation"]
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true

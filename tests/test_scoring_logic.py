@@ -7,7 +7,6 @@ Verifies:
 4. Determinism & Score consistency (3 runs have variance <= 1.0 point).
 """
 
-import pytest
 from app.extraction.extractor import ResumeExtractor
 from app.scoring.scorer import ResumeScorer
 

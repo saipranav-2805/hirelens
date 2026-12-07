@@ -6,12 +6,13 @@ prior to LLM scoring to mitigate demographic and identity bias.
 """
 
 import re
-from typing import Tuple, Dict, Optional
+from typing import Dict, Optional, Tuple
+
 from app.extraction.contact_parser import (
     extract_email,
-    extract_phone,
-    extract_linkedin,
     extract_github,
+    extract_linkedin,
+    extract_phone,
 )
 
 
@@ -63,7 +64,7 @@ class ResumeAnonymizer:
         # 5. Redact Candidate Name
         name_to_redact = candidate_name
         if not name_to_redact:
-            lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
+            lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
             if lines:
                 first_line = re.sub(r"\s+", " ", re.sub(r"[|•].*", "", lines[0])).strip()
                 if 2 < len(first_line) <= 50 and not any(kw in first_line.upper() for kw in ["RESUME", "CV", "CURRICULUM"]):

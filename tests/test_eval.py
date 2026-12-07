@@ -2,7 +2,6 @@
 
 import json
 import os
-import pytest
 
 DATASET_PATH = "evaluation/dataset.json"
 
@@ -11,10 +10,10 @@ def test_dataset_exists_and_valid_json():
     assert os.path.exists(DATASET_PATH), "dataset.json must exist in evaluation/"
     with open(DATASET_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
-    
+
     assert isinstance(data, list)
     assert len(data) >= 5, "Dataset must have at least 5 benchmark test cases"
-    
+
     required_keys = {
         "id",
         "title",

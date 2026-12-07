@@ -4,11 +4,11 @@ Runs the evaluation dataset (7 diverse resume + JD pairs) through the screening 
 compares LLM predictions against expected human verdicts, and outputs performance metrics.
 """
 
+import argparse
 import json
 import os
 import sys
-import argparse
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 # Allow `python evaluation/run_eval.py` from the repo root without PYTHONPATH.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -16,8 +16,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.config import settings  # noqa: E402
 from app.extraction.extractor import ResumeExtractor
 from app.scoring.scorer import ResumeScorer
-from app.models.resume import StructuredResume
-from app.models.scoring import ScoringResult
 
 
 def run_single_eval(case: Dict[str, Any], extractor: ResumeExtractor, scorer: ResumeScorer) -> Dict[str, Any]:
@@ -69,11 +67,11 @@ def main():
     with open(args.dataset, "r", encoding="utf-8") as f:
         dataset = json.load(f)
 
-    print(f"\n=======================================================")
-    print(f"  Smart Resume Screener - Benchmark Evaluation Suite  ")
+    print("\n=======================================================")
+    print("  Smart Resume Screener - Benchmark Evaluation Suite  ")
     print(f"  Total Test Cases: {len(dataset)}")
     print(f"  Provider: {settings.llm_provider}")
-    print(f"=======================================================\n")
+    print("=======================================================\n")
 
     extractor = ResumeExtractor()
     scorer = ResumeScorer()
@@ -120,7 +118,7 @@ def main():
     # Generate Markdown Table for README
     md_lines = [
         "# Benchmark Evaluation Results\n",
-        f"**Date:** System Benchmark",
+        "**Date:** System Benchmark",
         f"**LLM Provider:** `{settings.llm_provider}`",
         f"**Decision Accuracy:** `{accuracy:.1f}%` ({correct_shortlist_count}/{total_cases} matches)",
         f"**Score MAE:** `{mae:.2f}` points\n",

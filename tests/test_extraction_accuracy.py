@@ -9,7 +9,7 @@ Verifies:
 """
 
 import io
-import pytest
+
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
@@ -89,7 +89,7 @@ def test_two_column_pdf_spatial_parsing():
     """Verify that a 2-column layout PDF extracts cleanly without jumbled text lines."""
     buffer = io.BytesIO()
     c = canvas.Canvas(buffer, pagesize=letter)
-    
+
     # Left Column (Skills)
     c.drawString(50, 750, "SKILLS")
     c.drawString(50, 725, "Python, FastAPI")

@@ -1,7 +1,7 @@
 """Test Suite for Blind Screening Mode & PII Anonymization."""
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 from app.parsing.anonymizer import ResumeAnonymizer
 

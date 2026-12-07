@@ -10,6 +10,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional
+
 from app.config import settings
 
 
@@ -113,7 +114,7 @@ def save_screening(
                 datetime.now(timezone.utc).isoformat(),
             ),
         )
-        return cursor.lastrowid
+        return int(cursor.lastrowid or 0)
 
 
 def get_session_screenings(session_id: str, limit: int = 50) -> List[Dict[str, Any]]:

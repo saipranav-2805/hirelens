@@ -1,11 +1,12 @@
 """Integration and unit tests for FastAPI endpoints."""
 
 from unittest.mock import patch
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.models.resume import StructuredResume, ContactInfo, SkillSet, WorkExperience, Education
+from app.models.resume import ContactInfo, Education, SkillSet, StructuredResume, WorkExperience
 from app.models.scoring import ScoringResult
 from app.storage.db import init_db
 

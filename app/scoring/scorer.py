@@ -9,15 +9,15 @@ Returns an explainable, structured scoring evaluation including:
 - Concise justification citing specific skills
 """
 
-import re
 import json
 import logging
-from typing import Optional, List
+import re
+from typing import Optional
 
 from app.config import settings
+from app.llm import LLMResult, generate_structured
 from app.models.resume import StructuredResume
 from app.models.scoring import ScoringResult
-from app.llm import LLMResult, generate_structured
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +117,7 @@ class ResumeScorer:
 
         # Extract requirements mentioned in JD
         jd_reqs = [t for t in TECH_CATALOG if re.search(rf"\b{re.escape(t)}\b", jd_lower)]
-        
+
         # Check non-tech / completely irrelevant domain
         non_tech_keywords = ["chef", "cook", "culinary", "restaurant", "baking", "pastry", "driver", "carpenter"]
         is_irrelevant_profession = any(

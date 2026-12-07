@@ -1,19 +1,20 @@
 """Tests for resume parsing and text extraction."""
 
 import io
+
 import pytest
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
+from app.parsing.exceptions import (
+    EmptyDocumentError,
+    ParsingError,
+    ScannedPDFError,
+)
 from app.parsing.pdf_parser import (
     clean_extracted_text,
     extract_text_from_file,
     extract_text_from_pdf_stream,
-)
-from app.parsing.exceptions import (
-    EmptyDocumentError,
-    ScannedPDFError,
-    ParsingError,
 )
 
 
@@ -33,7 +34,7 @@ def create_multi_column_pdf() -> bytes:
     """Generates a 2-column layout PDF to test spatial layout parsing."""
     buffer = io.BytesIO()
     c = canvas.Canvas(buffer, pagesize=letter)
-    
+
     # Left Column (Skills & Education)
     c.drawString(50, 750, "SKILLS")
     c.drawString(50, 725, "- Python, FastAPI")

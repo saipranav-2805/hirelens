@@ -6,8 +6,8 @@ Verifies:
 3. Successful responses return clean schema conforming to Swagger OpenAPI contracts.
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

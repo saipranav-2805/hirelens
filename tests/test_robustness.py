@@ -9,13 +9,14 @@ Verifies:
 """
 
 import io
+
 import pytest
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
-from app.parsing.pdf_parser import extract_text_from_pdf_stream, extract_text_from_file
-from app.parsing.exceptions import EmptyDocumentError, ParsingError, CorruptedFileError
 from app.extraction.extractor import ResumeExtractor
+from app.parsing.exceptions import CorruptedFileError, ParsingError
+from app.parsing.pdf_parser import extract_text_from_file, extract_text_from_pdf_stream
 from app.scoring.scorer import ResumeScorer
 
 

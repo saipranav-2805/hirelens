@@ -63,19 +63,19 @@ def _get_raw_text(file: Optional[UploadFile] = None, text: Optional[str] = None)
         try:
             raw = extract_text_from_file(content, file.filename)
         except EmptyDocumentError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
         except ScannedPDFError as e:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"Scanned / image-only PDF detected: {e}",
-            )
+            ) from e
         except CorruptedFileError as e:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"Corrupted or password-protected PDF: {e}",
-            )
+            ) from e
         except ParsingError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     elif text is not None:
         raw = clean_extracted_text(text)
         if not raw.strip():

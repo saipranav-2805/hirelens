@@ -3,15 +3,16 @@
 import logging
 import os
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
-from app.config import settings
-from app.storage.db import init_db
 from app.api.routes import router as api_router
-from app.parsing.exceptions import ParsingError
+from app.config import settings
 from app.llm import LLMError
+from app.parsing.exceptions import ParsingError
+from app.storage.db import init_db
 
 logger = logging.getLogger(__name__)
 
