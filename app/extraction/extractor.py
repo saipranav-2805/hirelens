@@ -9,13 +9,11 @@ import re
 import json
 import logging
 from typing import Optional, List, Dict, Any
-from openai import OpenAI
-from google import genai
-from google.genai import types
 
 from app.config import settings
 from app.models.resume import StructuredResume, ContactInfo, SkillSet, WorkExperience, Education
 from app.extraction.contact_parser import parse_contact_info
+from app.llm import LLMResult, generate_structured
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +44,7 @@ class ResumeExtractor:
         self.provider = (provider or settings.llm_provider).lower()
         self.api_key = api_key
         self.model = model
+        self.last_result: Optional[LLMResult] = None  # token usage / latency of the last LLM call
 
     def _merge_deterministic_contact(self, resume: StructuredResume, raw_text: str) -> StructuredResume:
         """Ensures email, phone, and links found by regex are preserved if LLM missed them."""
@@ -60,48 +59,17 @@ class ResumeExtractor:
             resume.contact_info.github = parsed_contact.github
         return resume
 
-    def _extract_with_openai(self, raw_text: str) -> StructuredResume:
-        key = self.api_key or settings.openai_api_key
-        if not key or key.startswith("mock_") or key == "your_openai_api_key_here":
-            raise ValueError("OpenAI API key is missing or not configured in .env.")
-
-        client = OpenAI(api_key=key)
-        model_name = self.model or settings.openai_model
-
-        # Temperature = 0.0 for pure deterministic, zero-variance extraction
-        response = client.beta.chat.completions.parse(
-            model=model_name,
-            messages=[
-                {"role": "system", "content": EXTRACTION_SYSTEM_PROMPT},
-                {"role": "user", "content": f"Parse the following resume text:\n\n{raw_text}"},
-            ],
-            response_format=StructuredResume,
-            temperature=0.0,
+    def _extract_with_llm(self, raw_text: str) -> StructuredResume:
+        result = generate_structured(
+            provider=self.provider,
+            system=EXTRACTION_SYSTEM_PROMPT,
+            user=f"Parse the following resume text:\n\n{raw_text}",
+            schema=StructuredResume,
+            api_key=self.api_key,
+            model=self.model,
         )
-        parsed = response.choices[0].message.parsed
-        return self._merge_deterministic_contact(parsed, raw_text)
-
-    def _extract_with_gemini(self, raw_text: str) -> StructuredResume:
-        key = self.api_key or settings.gemini_api_key
-        if not key or key.startswith("mock_") or key == "your_gemini_api_key_here":
-            raise ValueError("Gemini API key is missing or not configured in .env.")
-
-        client = genai.Client(api_key=key)
-        model_name = self.model or settings.gemini_model
-
-        prompt = f"{EXTRACTION_SYSTEM_PROMPT}\n\nResume Text:\n{raw_text}"
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=StructuredResume,
-                temperature=0.0,
-            ),
-        )
-        data = json.loads(response.text)
-        parsed = StructuredResume.model_validate(data)
-        return self._merge_deterministic_contact(parsed, raw_text)
+        self.last_result = result
+        return self._merge_deterministic_contact(result.parsed, raw_text)
 
     def _extract_mock(self, raw_text: str) -> StructuredResume:
         """Deterministic rule-based extraction for offline testing and verification.
@@ -271,9 +239,7 @@ class ResumeExtractor:
 
         if self.provider == "mock":
             return self._extract_mock(raw_text)
-        elif self.provider == "openai":
-            return self._extract_with_openai(raw_text)
-        elif self.provider == "gemini":
-            return self._extract_with_gemini(raw_text)
+        elif self.provider in ("openai", "gemini"):
+            return self._extract_with_llm(raw_text)
         else:
             raise ValueError(f"Unsupported LLM provider: {self.provider}")

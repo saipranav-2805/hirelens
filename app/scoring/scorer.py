@@ -13,15 +13,22 @@ import re
 import json
 import logging
 from typing import Optional, List
-from openai import OpenAI
-from google import genai
-from google.genai import types
 
 from app.config import settings
 from app.models.resume import StructuredResume
 from app.models.scoring import ScoringResult
+from app.llm import LLMResult, generate_structured
 
 logger = logging.getLogger(__name__)
+
+
+def verdict_for(score: float) -> str:
+    """Single source of truth for the verdict bands used in the prompt and the mock."""
+    if score >= 7.5:
+        return "Strong Fit"
+    if score >= 5.5:
+        return "Moderate Fit"
+    return "Low Fit"
 
 SCORING_SYSTEM_PROMPT = """You are a rigorous, objective Technical Hiring Screener.
 Your job is to evaluate a candidate's structured resume against a specific Job Description (JD).
@@ -59,6 +66,7 @@ class ResumeScorer:
         self.api_key = api_key
         self.model = model
         self.threshold = threshold if threshold is not None else settings.score_threshold
+        self.last_result: Optional[LLMResult] = None
 
     def _format_prompt(self, resume: StructuredResume, job_description: str) -> str:
         resume_json = json.dumps(resume.model_dump(), indent=2)
@@ -68,52 +76,22 @@ class ResumeScorer:
             f"Please evaluate this candidate against the job description strictly according to the scoring rubric."
         )
 
-    def _score_with_openai(self, resume: StructuredResume, job_description: str) -> ScoringResult:
-        key = self.api_key or settings.openai_api_key
-        if not key or key.startswith("mock_") or key == "your_openai_api_key_here":
-            raise ValueError("OpenAI API key is missing or not configured in .env.")
-
-        client = OpenAI(api_key=key)
-        model_name = self.model or settings.openai_model
-        system_prompt = SCORING_SYSTEM_PROMPT.format(threshold=self.threshold)
-
-        response = client.beta.chat.completions.parse(
-            model=model_name,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": self._format_prompt(resume, job_description)},
-            ],
-            response_format=ScoringResult,
-            temperature=0.0,  # Zero temperature for deterministic, reproducible scoring
+    def _score_with_llm(self, resume: StructuredResume, job_description: str) -> ScoringResult:
+        result = generate_structured(
+            provider=self.provider,
+            system=SCORING_SYSTEM_PROMPT.format(threshold=self.threshold),
+            user=self._format_prompt(resume, job_description),
+            schema=ScoringResult,
+            api_key=self.api_key,
+            model=self.model,
         )
-        result = response.choices[0].message.parsed
-        # Enforce threshold consistency
-        result.is_shortlisted = result.match_score >= self.threshold
-        return result
-
-    def _score_with_gemini(self, resume: StructuredResume, job_description: str) -> ScoringResult:
-        key = self.api_key or settings.gemini_api_key
-        if not key or key.startswith("mock_") or key == "your_gemini_api_key_here":
-            raise ValueError("Gemini API key is missing or not configured in .env.")
-
-        client = genai.Client(api_key=key)
-        model_name = self.model or settings.gemini_model
-        system_prompt = SCORING_SYSTEM_PROMPT.format(threshold=self.threshold)
-
-        prompt = f"{system_prompt}\n\n{self._format_prompt(resume, job_description)}"
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=ScoringResult,
-                temperature=0.0,
-            ),
-        )
-        data = json.loads(response.text)
-        result = ScoringResult.model_validate(data)
-        result.is_shortlisted = result.match_score >= self.threshold
-        return result
+        self.last_result = result
+        scored = result.parsed
+        # Never trust the model for derived fields: recompute them from the score.
+        scored.match_score = max(1.0, min(10.0, round(scored.match_score, 1)))
+        scored.is_shortlisted = scored.match_score >= self.threshold
+        scored.verdict = verdict_for(scored.match_score)
+        return scored
 
     def _score_mock(self, resume: StructuredResume, job_description: str) -> ScoringResult:
         """Deterministic scoring rubric for verification and offline testing."""
@@ -188,7 +166,7 @@ class ResumeScorer:
 
         score = max(1.0, min(10.0, round(base_score, 1)))
         is_shortlisted = score >= self.threshold
-        verdict = "Strong Fit" if score >= 7.5 else ("Moderate Fit" if score >= 5.5 else "Low Fit")
+        verdict = verdict_for(score)
 
         matched_str = ", ".join(matched) if matched else "None"
         missing_str = ", ".join(missing) if missing else "None"
@@ -234,9 +212,7 @@ class ResumeScorer:
 
         if self.provider == "mock":
             return self._score_mock(resume, job_description)
-        elif self.provider == "openai":
-            return self._score_with_openai(resume, job_description)
-        elif self.provider == "gemini":
-            return self._score_with_gemini(resume, job_description)
+        elif self.provider in ("openai", "gemini"):
+            return self._score_with_llm(resume, job_description)
         else:
             raise ValueError(f"Unsupported LLM provider: {self.provider}")
