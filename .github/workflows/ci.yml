@@ -25,10 +25,8 @@ jobs:
         run: ruff check .
       - name: Type-check (mypy)
         run: mypy
-      - name: Tests (pytest, offline mock provider)
+      - name: Tests (pytest, no network; Gemini responses are faked)
         run: pytest -q
-      - name: Benchmark runs (mock)
-        run: python evaluation/run_eval.py --output-md /tmp/eval_results.md
       - name: Dependency audit (pip-audit)
         run: pip-audit -r requirements.txt
       - name: Production config without an API key must refuse to start

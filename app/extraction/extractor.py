@@ -1,21 +1,15 @@
-"""LLM Structured Extraction Engine.
+"""Resume extraction: raw resume text -> validated `StructuredResume` via Gemini.
 
-Extracts structured resume data (contact info, skills, experience, education)
-from raw resume text using JSON mode / Structured Outputs adhering strictly
-to the `StructuredResume` Pydantic schema without hallucinations.
+The model is constrained to the Pydantic JSON schema and told never to invent data.
+Contact details are cross-checked with deterministic regexes, which win when the
+model leaves a field empty.
 """
 
-import logging
-import re
-from datetime import datetime
-from typing import List, Optional, Tuple
+from typing import Optional
 
-from app.config import settings
 from app.extraction.contact_parser import parse_contact_info
 from app.llm import LLMResult, generate_structured
-from app.models.resume import Education, SkillSet, StructuredResume, WorkExperience
-
-logger = logging.getLogger(__name__)
+from app.models.resume import StructuredResume
 
 EXTRACTION_SYSTEM_PROMPT = """You are a strict, objective HR data extraction engine.
 Your task is to parse raw resume text and extract candidate data into a structured JSON schema.
@@ -32,45 +26,13 @@ CRITICAL CONSTRAINTS - ZERO HALLUCINATION POLICY:
 """
 
 
-_YEAR_RANGE = re.compile(
-    r"\b((?:19|20)\d{2})\s*(?:-|–|to)\s*((?:19|20)\d{2}|present|current|now)\b", re.IGNORECASE
-)
-
-
-def _years_from_date_ranges(section_text: str, current_year: Optional[int] = None) -> float:
-    """Sums year ranges like '2019 - 2021' or '2021 - Present', merging overlaps."""
-    current_year = current_year or datetime.now().year
-    spans: List[Tuple[int, int]] = []
-    for start, end in _YEAR_RANGE.findall(section_text):
-        s_year = int(start)
-        e_year = current_year if not end[0].isdigit() else int(end)
-        if s_year <= e_year:
-            spans.append((s_year, max(e_year, s_year)))
-    spans.sort()
-    total = 0
-    merged: List[List[int]] = []
-    for a, b in spans:
-        if merged and a <= merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], b)
-        else:
-            merged.append([a, b])
-    total = sum(b - a for a, b in merged)
-    return float(total)
-
-
 class ResumeExtractor:
-    """Extracts structured resume data using LLM or deterministic rule-based parsing."""
+    """Extracts structured resume data with the configured Gemini model."""
 
-    def __init__(
-        self,
-        provider: Optional[str] = None,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
-    ):
-        self.provider = (provider or settings.llm_provider).lower()
+    def __init__(self, api_key: Optional[str] = None, model: Optional[str] = None):
         self.api_key = api_key
         self.model = model
-        self.last_result: Optional[LLMResult] = None  # token usage / latency of the last LLM call
+        self.last_result: Optional[LLMResult] = None  # token usage / latency of the last call
 
     def _merge_deterministic_contact(self, resume: StructuredResume, raw_text: str) -> StructuredResume:
         """Ensures email, phone, and links found by regex are preserved if LLM missed them."""
@@ -85,9 +47,11 @@ class ResumeExtractor:
             resume.contact_info.github = parsed_contact.github
         return resume
 
-    def _extract_with_llm(self, raw_text: str) -> StructuredResume:
+    def extract(self, raw_text: str) -> StructuredResume:
+        """Parses raw resume text into a validated StructuredResume object."""
+        if not raw_text or not raw_text.strip():
+            raise ValueError("Cannot extract from empty resume text.")
         result = generate_structured(
-            provider=self.provider,
             system=EXTRACTION_SYSTEM_PROMPT,
             user=f"Parse the following resume text:\n\n{raw_text}",
             schema=StructuredResume,
@@ -96,178 +60,3 @@ class ResumeExtractor:
         )
         self.last_result = result
         return self._merge_deterministic_contact(result.parsed, raw_text)
-
-    def _extract_mock(self, raw_text: str) -> StructuredResume:
-        """Deterministic rule-based extraction for offline testing and verification.
-
-        Strictly extracts ONLY what is present in the source text without inventing anything.
-        """
-        lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
-        if not lines:
-            raise ValueError("Cannot extract from empty resume text.")
-
-        # Candidate name: first non-header line (usually top of resume)
-        first_line = lines[0]
-        candidate_name = re.sub(r"\s+", " ", re.sub(r"[|•].*", "", first_line)).strip()
-        if not candidate_name or len(candidate_name) > 60:
-            candidate_name = "Candidate"
-
-        # Deterministic contact information extraction
-        contact_info = parse_contact_info(raw_text)
-
-        # Extract Summary (if explicit summary section exists)
-        summary = None
-        summary_match = re.search(r"(?:SUMMARY|PROFESSIONAL SUMMARY|ABOUT ME)[:\s\n]+(.*?)(?=\n[A-Z\s]{4,}|\Z)", raw_text, re.DOTALL | re.IGNORECASE)
-        if summary_match:
-            summary = summary_match.group(1).strip()
-            # Clean up newlines in summary
-            summary = re.sub(r"\s+", " ", summary)
-
-        # Dictionary of known technical skills & frameworks to match against source text
-        KNOWN_TECH = {
-            "Python", "JavaScript", "TypeScript", "C++", "C#", "Java", "Golang", "Rust", "PHP", "Ruby",
-            "SQL", "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "GraphQL", "REST", "gRPC", "HTML", "CSS", "Bash"
-        }
-        KNOWN_TOOLS = {
-            "FastAPI", "Flask", "Django", "React", "Vue", "Angular", "Next.js", "Node.js", "Express",
-            "Docker", "Kubernetes", "AWS", "GCP", "Azure", "Terraform", "Git", "GitHub Actions", "CI/CD",
-            "Linux", "PyTorch", "TensorFlow", "OpenCV", "Tableau", "PowerBI", "Pandas", "NumPy", "Tailwind", "Figma"
-        }
-        KNOWN_SOFT = {
-            "Leadership", "Communication", "Teamwork", "Agile", "Scrum", "Problem Solving", "Collaboration"
-        }
-
-        matched_tech = []
-        matched_tools = []
-        matched_soft = []
-
-        # Find words that strictly match anywhere in the resume text
-        for skill in KNOWN_TECH:
-            pattern = rf"\b{re.escape(skill)}\b"
-            if re.search(pattern, raw_text, re.IGNORECASE):
-                matched_tech.append(skill)
-
-        for skill in KNOWN_TOOLS:
-            pattern = rf"\b{re.escape(skill)}\b"
-            if re.search(pattern, raw_text, re.IGNORECASE):
-                matched_tools.append(skill)
-
-        for skill in KNOWN_SOFT:
-            pattern = rf"\b{re.escape(skill)}\b"
-            if re.search(pattern, raw_text, re.IGNORECASE):
-                matched_soft.append(skill)
-
-        # Sort for deterministic output
-        matched_tech.sort()
-        matched_tools.sort()
-        matched_soft.sort()
-
-        # Parse Work Experience section (ONLY if present in source text)
-        experience_list: List[WorkExperience] = []
-        exp_match = re.search(r"(?:EXPERIENCE|WORK EXPERIENCE|EMPLOYMENT HISTORY)[:\s\n]+(.*?)(?=\n[A-Z\s]{4,}|\Z)", raw_text, re.DOTALL | re.IGNORECASE)
-        if exp_match:
-            exp_text = exp_match.group(1).strip()
-            # Split into job blocks by bullet points or company patterns
-            role_lines = [ln.strip() for ln in exp_text.splitlines() if ln.strip()]
-            current_role = None
-            current_company = None
-            current_duration = None
-            current_bullets = []
-
-            for line in role_lines:
-                if line.startswith("•") or line.startswith("-") or line.startswith("*"):
-                    current_bullets.append(line.lstrip("•-* ").strip())
-                elif "|" in line or " - " in line or "@" in line or any(yr in line for yr in ["201", "202", "Present"]):
-                    # If we had a previous role, save it
-                    if current_role or current_company:
-                        experience_list.append(WorkExperience(
-                            role=current_role or "Software Engineer",
-                            company=current_company or "Company",
-                            duration=current_duration,
-                            key_responsibilities=current_bullets
-                        ))
-                        current_bullets = []
-
-                    parts = [p.strip() for p in re.split(r"[|@-]", line) if p.strip()]
-                    current_role = parts[0] if parts else "Software Engineer"
-                    current_company = parts[1] if len(parts) > 1 else "Company"
-                    current_duration = parts[2] if len(parts) > 2 else None
-                else:
-                    if not current_role:
-                        current_role = line
-
-            if current_role or current_company or current_bullets:
-                experience_list.append(WorkExperience(
-                    role=current_role or "Software Engineer",
-                    company=current_company or "Company",
-                    duration=current_duration,
-                    key_responsibilities=current_bullets
-                ))
-
-        # Parse Education section (ONLY if present in source text)
-        education_list: List[Education] = []
-        edu_match = re.search(r"(?:EDUCATION|ACADEMIC BACKGROUND)[:\s\n]+(.*?)(?=\n[A-Z\s]{4,}|\Z)", raw_text, re.DOTALL | re.IGNORECASE)
-        if edu_match:
-            edu_text = edu_match.group(1).strip()
-            edu_lines = [ln.strip() for ln in edu_text.splitlines() if ln.strip()]
-            for line in edu_lines:
-                # Find degree keywords
-                degree = line
-                institution = "University"
-                grad_year = None
-
-                year_match = re.search(r"\b(19\d{2}|20\d{2})\b", line)
-                if year_match:
-                    grad_year = year_match.group(0)
-
-                if "|" in line:
-                    parts = [p.strip() for p in line.split("|") if p.strip()]
-                    degree = parts[0]
-                    institution = parts[1] if len(parts) > 1 else institution
-                elif " - " in line:
-                    parts = [p.strip() for p in line.split(" - ") if p.strip()]
-                    degree = parts[0]
-                    institution = parts[1] if len(parts) > 1 else institution
-
-                education_list.append(Education(
-                    degree=degree,
-                    institution=institution,
-                    graduation_year=grad_year,
-                    field_of_study=None
-                ))
-
-        # Estimate total experience years based on date ranges or explicitly mentioned years
-        # Only from evidence in the text: an explicit "N years of experience" statement,
-        # otherwise the year ranges inside the EXPERIENCE section. Never guessed.
-        total_exp = 0.0
-        exp_years_match = re.search(r"(\d+(?:\.\d+)?)\+?\s*years?\s*(?:of\s*)?(?:professional\s*|industry\s*)?experience", raw_text, re.IGNORECASE)
-        if exp_years_match:
-            total_exp = float(exp_years_match.group(1))
-        elif exp_match:
-            total_exp = _years_from_date_ranges(exp_match.group(1))
-
-        return StructuredResume(
-            candidate_name=candidate_name,
-            contact_info=contact_info,
-            summary=summary,
-            skills=SkillSet(
-                technical_skills=matched_tech,
-                tools_and_frameworks=matched_tools,
-                soft_skills=matched_soft,
-            ),
-            experience=experience_list,
-            education=education_list,
-            total_years_experience=total_exp,
-        )
-
-    def extract(self, raw_text: str) -> StructuredResume:
-        """Parses raw resume text into a validated StructuredResume object."""
-        if not raw_text or len(raw_text.strip()) == 0:
-            raise ValueError("Cannot extract from empty resume text.")
-
-        if self.provider == "mock":
-            return self._extract_mock(raw_text)
-        elif self.provider in ("openai", "gemini"):
-            return self._extract_with_llm(raw_text)
-        else:
-            raise ValueError(f"Unsupported LLM provider: {self.provider}")

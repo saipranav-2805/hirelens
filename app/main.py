@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
 from app.api.routes import router as api_router
-from app.config import settings
+from app.config import is_placeholder_key, settings
 from app.llm import LLMError
 from app.parsing.exceptions import ParsingError
 from app.storage.db import init_db
@@ -90,8 +90,8 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "Smart Resume Screener",
-        "llm_provider": settings.llm_provider,
-        "llm_model": {"openai": settings.openai_model, "gemini": settings.gemini_model}.get(settings.llm_provider, "rule-based"),
+        "llm_model": settings.gemini_model,
+        "api_key_configured": not is_placeholder_key(settings.gemini_api_key),
         "score_threshold": settings.score_threshold,
         "environment": settings.app_env,
     }

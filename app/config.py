@@ -1,38 +1,32 @@
-"""Application configuration management using Pydantic Settings.
+"""Application configuration, read from environment variables and `.env`.
 
-Reads configuration from environment variables and `.env` files.
 In production (APP_ENV=production) the settings are validated strictly and the
 server refuses to start with missing or unsafe values.
 """
 
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from typing_extensions import Annotated
 
-PLACEHOLDER_KEYS = {"", "your_openai_api_key_here", "your_gemini_api_key_here"}
+PLACEHOLDER_KEYS = {"", "your_gemini_api_key_here"}
+
+
+def is_placeholder_key(key: Optional[str]) -> bool:
+    return key is None or key.strip() in PLACEHOLDER_KEYS
 
 
 class Settings(BaseSettings):
-    # LLM Provider selection: "openai", "gemini", or "mock" (offline demo / zero-setup)
-    llm_provider: Literal["openai", "gemini", "mock"] = "mock"
-
-    # OpenAI configuration
-    openai_api_key: str = ""
-    openai_model: str = "gpt-4o-mini"
-
-    # Gemini configuration
+    # Gemini
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
-
-    # LLM call behaviour
     llm_timeout_seconds: float = 45.0
-    llm_max_retries: int = 2  # extra attempts on transient (5xx / network) errors only
+    llm_max_retries: int = 2  # extra attempts on overload (5xx) / network errors only
 
-    # Application parameters
+    # Application
     app_env: Literal["development", "test", "production"] = "development"
-    score_threshold: float = 7.0  # Scores >= 7.0 are considered Shortlist candidates
+    score_threshold: float = 7.0  # score >= threshold => shortlisted
     database_path: str = "./resumes.db"
 
     # Input limits
@@ -57,12 +51,8 @@ class Settings(BaseSettings):
         if self.app_env != "production":
             return self
         problems = []
-        if self.llm_provider == "mock":
-            problems.append("LLM_PROVIDER=mock is not allowed in production; use 'gemini' or 'openai'.")
-        if self.llm_provider == "gemini" and self.gemini_api_key.strip() in PLACEHOLDER_KEYS:
+        if is_placeholder_key(self.gemini_api_key):
             problems.append("GEMINI_API_KEY is missing.")
-        if self.llm_provider == "openai" and self.openai_api_key.strip() in PLACEHOLDER_KEYS:
-            problems.append("OPENAI_API_KEY is missing.")
         if "*" in self.cors_origins:
             problems.append("CORS_ORIGINS='*' is not allowed in production; list explicit origins.")
         if not 1.0 <= self.score_threshold <= 10.0:
@@ -72,5 +62,4 @@ class Settings(BaseSettings):
         return self
 
 
-# Instantiate a singleton settings object to be shared across modules
 settings = Settings()

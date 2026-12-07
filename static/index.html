@@ -864,7 +864,7 @@
       <div class="brand-tag">SMART RESUME SCREENER</div>
       <div class="status-pills">
         <span class="pill active" id="sys-status">● SYSTEM READY</span>
-        <span class="pill" id="provider-pill">PROVIDER: MOCK / LLM</span>
+        <span class="pill" id="provider-pill">MODEL: …</span>
       </div>
     </div>
 
@@ -1341,9 +1341,9 @@
         const res = await fetch('/health');
         if (res.ok) {
           const data = await res.json();
-          document.getElementById('provider-pill').textContent = data.llm_provider === 'mock'
-            ? 'PROVIDER: MOCK (rule-based, no AI)'
-            : `PROVIDER: ${data.llm_provider.toUpperCase()} · ${data.llm_model}`;
+          document.getElementById('provider-pill').textContent = data.api_key_configured
+            ? `MODEL: ${data.llm_model}`
+            : 'MODEL: not configured (set GEMINI_API_KEY)';
         }
       } catch (e) {}
     }

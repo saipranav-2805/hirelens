@@ -54,8 +54,8 @@ Results are stored in SQLite and shown in the web UI history, scoped to your bro
          ▼                ▼
 ┌─────────────────────────────────────────┐
 │  Fit Scoring Engine                     │
-│  LLM rubric prompt (or deterministic    │
-│  mock for offline use)                  │
+│  Gemini rubric prompt                   │
+│  (verdict recomputed in code)           │
 │  → score, verdict, matched_skills,      │
 │     missing_skills, justification       │
 └─────────────────┬───────────────────────┘
@@ -86,8 +86,8 @@ Results are stored in SQLite and shown in the web UI history, scoped to your bro
 ## Setup
 
 ### Requirements
-- Python 3.11 (3.10+ works for the app; the test PDFs need `reportlab`, which requires 3.10+)
-- A Google Gemini or OpenAI API key, **or** none at all with `LLM_PROVIDER=mock` (rule-based keyword matching, no AI)
+- Python 3.11
+- A Google Gemini API key (free tier works): [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
 ### Steps
 
@@ -100,28 +100,11 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 
 pip install -r requirements-dev.txt   # app + test/lint tools (use requirements.txt for the app only)
 
-cp .env.example .env
+cp .env.example .env            # then set GEMINI_API_KEY in .env
 ```
 
-Edit `.env`: choose one:
-
-```env
-# Offline mode, no API key, no AI (keyword rules):
-LLM_PROVIDER=mock
-
-# Google Gemini:
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=...            # https://aistudio.google.com/apikey
-GEMINI_MODEL=gemini-3.5-flash-lite
-
-# OpenAI:
-LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o-mini
-```
-
-All settings (timeouts, input limits, CORS) are documented in [`.env.example`](.env.example).
-With `APP_ENV=production` the server refuses to start if the provider is `mock`, the API key is missing, or `CORS_ORIGINS` is `*`.
+All settings (model, timeouts, input limits, CORS) are documented in [`.env.example`](.env.example).
+With `APP_ENV=production` the server refuses to start if `GEMINI_API_KEY` is missing or `CORS_ORIGINS` is `*`.
 
 Then start the server:
 
@@ -139,22 +122,22 @@ If the AI call fails, the API says why: missing/invalid key (503), quota or rate
 ## Tests and checks
 
 ```bash
-pytest -q          # 71 tests, offline: always uses the mock provider and a temporary database
+pytest -q          # 69 tests, no network: Gemini responses are faked, temporary database
 ruff check .       # lint
 mypy               # type-check
 ```
 
-CI (GitHub Actions) runs all of the above plus `pip-audit` and a Docker build on every push and pull request.
+CI (GitHub Actions) runs all of the above plus `pip-audit`, and checks that a production config without an API key refuses to start.
 
-What's covered:
-- Parsing: empty, corrupt, scanned and multi-page PDFs, 2-column layouts, non-English text
-- Mock extraction/scoring: no invented skills or experience, determinism, seniority penalty
-- LLM client (with faked provider responses): quota, invalid key, unknown model, timeout, retry on 5xx, empty or malformed output
-- API: input limits (413), error responses, response schema, per-session history isolation
-- Config: production refuses unsafe settings
-- Blind mode: PII categories redacted, flag persisted
+| Test file | Covers |
+|---|---|
+| `test_parsing.py` | PDF/TXT/MD parsing, 2-column and 5-page PDFs, empty/scanned/corrupt files, contact regexes |
+| `test_scoring.py` | Verdict bands, score clamping, shortlist recomputed in code, prompt contents, contact back-fill |
+| `test_blind_mode.py` | PII redaction, and proof that Gemini never receives PII in blind mode |
+| `test_llm_client.py` | Gemini errors: quota (429), bad key, unavailable model, timeout, 503 retries, empty/malformed output |
+| `test_api.py` | End-to-end `/api/screen`, input limits (413), error responses, per-session history, production config |
 
-Note: the automated tests never call a real LLM. Real-model quality is measured separately with the evaluation runner below.
+The automated tests never call the real Gemini API. Real-model quality is measured with the evaluation runner (needs `GEMINI_API_KEY`).
 
 ---
 
@@ -239,8 +222,6 @@ Full spec at `/docs` when the server is running.
 | `job_description` | string | Required |
 | `blind_mode` | boolean | Default false. Strips PII before LLM sees the resume |
 
-**`POST /api/screen-json`** — same as above but JSON body instead of form data
-
 **`GET /api/history`**: returns past results for the caller's session (send the same `X-Session-Id` header used with `/api/screen`)
 
 **`GET /health`** — server status and active LLM provider
@@ -272,7 +253,7 @@ smart-resume-screener/
 │   ├── parsing/
 │   │   ├── pdf_parser.py          # pdfplumber + pypdf, multi-column layout support
 │   │   └── anonymizer.py          # PII redaction for blind screening
-│   ├── scoring/scorer.py          # Scoring engine (LLM rubric + offline mock)
+│   ├── scoring/scorer.py          # Scoring engine (Gemini rubric prompt)
 │   ├── storage/db.py              # SQLite read/write
 │   ├── models/
 │   │   ├── resume.py              # StructuredResume Pydantic model
@@ -285,7 +266,7 @@ smart-resume-screener/
 │   └── run_eval.py                # Benchmark runner
 ├── sample_data/                   # Synthetic test resumes (not real people)
 ├── static/index.html              # Web UI (single file)
-├── tests/                         # 71 automated tests
+├── tests/                         # 69 automated tests (5 files)
 ├── .env.example                   # Config template — copy to .env
 ├── requirements.txt               # Runtime dependencies (pinned)
 ├── requirements-dev.txt           # Test, lint and audit tools

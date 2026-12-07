@@ -16,3 +16,7 @@ files = ["app", "evaluation"]
 ignore_missing_imports = true
 plugins = ["pydantic.mypy"]
 check_untyped_defs = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -70,7 +70,7 @@ def main():
     print("\n=======================================================")
     print("  Smart Resume Screener - Benchmark Evaluation Suite  ")
     print(f"  Total Test Cases: {len(dataset)}")
-    print(f"  Provider: {settings.llm_provider}")
+    print(f"  Model: {settings.gemini_model}")
     print("=======================================================\n")
 
     extractor = ResumeExtractor()
@@ -119,7 +119,7 @@ def main():
     md_lines = [
         "# Benchmark Evaluation Results\n",
         "**Date:** System Benchmark",
-        f"**LLM Provider:** `{settings.llm_provider}`",
+        f"**Model:** `{settings.gemini_model}`",
         f"**Decision Accuracy:** `{accuracy:.1f}%` ({correct_shortlist_count}/{total_cases} matches)",
         f"**Score MAE:** `{mae:.2f}` points\n",
         "| # | Test Scenario | Exp. Score | Act. Score | Exp. Shortlist | Act. Shortlist | Decision Match | Matched Skills | Missing Skills |",

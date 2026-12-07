@@ -12,10 +12,10 @@ from google.genai import errors as genai_errors
 from app import llm
 from app.llm import (
     LLMConfigError,
-    LLMError,
     LLMQuotaError,
     LLMResponseError,
     LLMTimeoutError,
+    LLMUnavailableError,
     generate_structured,
 )
 from app.models.scoring import ScoringResult
@@ -58,16 +58,16 @@ def fake_gemini(monkeypatch):
 
 
 def call(**kwargs):
-    params = dict(provider="gemini", system="sys", user="usr", schema=ScoringResult, api_key="real-looking-key")
+    params = dict(system="sys", user="usr", schema=ScoringResult, api_key="real-looking-key")
     params.update(kwargs)
     return generate_structured(**params)
 
 
-@pytest.mark.parametrize("key", ["", "your_gemini_api_key_here", "mock_abc"])
+@pytest.mark.parametrize("key", ["", "   ", "your_gemini_api_key_here"])
 def test_missing_or_placeholder_key_raises_config_error(key):
     with patch.object(llm.settings, "gemini_api_key", key):
         with pytest.raises(LLMConfigError, match="GEMINI_API_KEY is not set"):
-            generate_structured("gemini", "s", "u", ScoringResult, api_key=None)
+            generate_structured("s", "u", ScoringResult, api_key=None)
 
 
 def test_success_returns_parsed_object_and_usage(fake_gemini):
@@ -93,9 +93,10 @@ def test_invalid_key_maps_to_config_error(fake_gemini):
         call()
 
 
-def test_unknown_model_maps_to_config_error(fake_gemini):
-    fake_gemini.behaviours = [genai_errors.ClientError(404, {"error": {"code": 404, "message": "models/x is not found", "status": "NOT_FOUND"}})]
-    with pytest.raises(LLMConfigError, match="not found"):
+def test_unavailable_model_maps_to_config_error_with_googles_reason(fake_gemini):
+    msg = "This model models/x is no longer available to new users."
+    fake_gemini.behaviours = [genai_errors.ClientError(404, {"error": {"code": 404, "message": msg, "status": "NOT_FOUND"}})]
+    with pytest.raises(LLMConfigError, match="no longer available to new users"):
         call(model="x")
 
 
@@ -109,13 +110,14 @@ def test_server_error_is_retried_then_succeeds(fake_gemini):
     assert fake_gemini.calls == 2
 
 
-def test_server_error_gives_up_after_retries(fake_gemini):
+def test_server_error_gives_up_after_retries_with_503(fake_gemini):
     err = genai_errors.ServerError(503, {"error": {"code": 503, "message": "overloaded", "status": "UNAVAILABLE"}})
     fake_gemini.behaviours = [err, err, err]
-    with patch.object(llm.settings, "llm_max_retries", 1):
-        with pytest.raises(LLMError):
+    with patch.object(llm.settings, "llm_max_retries", 2):
+        with pytest.raises(LLMUnavailableError, match="after 3 attempts") as exc:
             call()
-    assert fake_gemini.calls == 2
+    assert exc.value.status_code == 503
+    assert fake_gemini.calls == 3
 
 
 def test_timeout_maps_to_504(fake_gemini):
@@ -147,7 +149,7 @@ def test_scorer_recomputes_verdict_and_shortlist_from_score(fake_gemini):
 
     inconsistent = VALID_JSON.replace('"match_score": 8.2', '"match_score": 4.0')  # says Strong Fit + shortlisted
     fake_gemini.behaviours = [gemini_response(inconsistent)]
-    scorer = ResumeScorer(provider="gemini", api_key="real-looking-key", threshold=7.0)
+    scorer = ResumeScorer(api_key="real-looking-key", threshold=7.0)
     result = scorer.score(StructuredResume(candidate_name="A"), "Python developer")
     assert result.verdict == "Low Fit"
     assert result.is_shortlisted is False
