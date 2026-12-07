@@ -1,1 +1,1 @@
-"""Smart Resume Screener Package."""
+"""HireLens: explainable AI resume screening."""

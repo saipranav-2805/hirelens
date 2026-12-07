@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: smart-resume-screener
+    name: hirelens
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
