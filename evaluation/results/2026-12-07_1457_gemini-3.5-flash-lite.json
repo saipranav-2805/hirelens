@@ -1,0 +1,1566 @@
+{
+  "run_at": "2026-12-07T09:27:53+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "dataset": "evaluation/dataset.json",
+  "cases": 25,
+  "pricing_usd_per_million": {
+    "input": 0.3,
+    "output": 2.5
+  },
+  "passes": [
+    {
+      "summary": {
+        "cases_ok": 25,
+        "cases_failed": 0,
+        "shortlist_accuracy": 1.0,
+        "shortlist_precision": 1.0,
+        "shortlist_recall": 1.0,
+        "false_shortlists": 0,
+        "missed_shortlists": 0,
+        "score_in_range_rate": 0.8,
+        "mae_vs_midpoint": 0.93,
+        "spearman_expected_vs_actual": 0.894088553080316,
+        "latency_mean_s": 2.7148,
+        "latency_median_s": 2.52,
+        "latency_p95_s": 4.88,
+        "tokens_in_mean": 1318.92,
+        "tokens_out_mean": 537.28,
+        "cost_per_resume_usd": 0.001738876
+      },
+      "results": [
+        {
+          "id": "case_1_ideal_senior_fit",
+          "title": "Senior Python Backend Engineer -> Senior Backend Role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 3.01,
+          "tokens_in": 1607,
+          "tokens_out": 691,
+          "cost_usd": 0.0022096,
+          "matched_skills": [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "Redis",
+            "Docker",
+            "REST APIs",
+            "Cloud infrastructure (AWS)"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate matches all core technical requirements including Python, FastAPI, PostgreSQL, Redis, and Docker with strong proof of cloud deployment on AWS. Experience depth and skill sets align perfectly with the Senior Backend Engineer role.",
+          "error": null
+        },
+        {
+          "id": "case_2_frontend_applying_backend_go",
+          "title": "Junior Frontend Developer -> Senior Go/K8s Role",
+          "expected_range": [
+            1.0,
+            3.5
+          ],
+          "expected_shortlist": false,
+          "score": 1.0,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.76,
+          "tokens_in": 1333,
+          "tokens_out": 549,
+          "cost_usd": 0.0017724,
+          "matched_skills": [],
+          "missing_skills": [
+            "Golang",
+            "Kubernetes",
+            "gRPC",
+            "Distributed consensus protocols (Raft/Paxos)",
+            "Senior experience level (5+ years)"
+          ],
+          "justification": "The candidate lacks all core technical requirements, including Golang, Kubernetes, gRPC, and distributed systems experience, operating in a completely different domain (frontend web development). Therefore, this is an irrelevant fit with zero overlap.",
+          "error": null
+        },
+        {
+          "id": "case_3_data_analyst_applying_cv_ml",
+          "title": "Data Analyst -> Computer Vision / C++ ML Engineer",
+          "expected_range": [
+            3.0,
+            5.0
+          ],
+          "expected_shortlist": false,
+          "score": 1.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 2.5,
+          "latency_s": 2.63,
+          "tokens_in": 1372,
+          "tokens_out": 579,
+          "cost_usd": 0.0018591,
+          "matched_skills": [],
+          "missing_skills": [
+            "PyTorch",
+            "OpenCV",
+            "C++",
+            "CUDA kernel optimization",
+            "TensorRT/ONNX",
+            "Computer Vision domain expertise"
+          ],
+          "justification": "The candidate has zero overlap with the core technical requirements of the Computer Vision Engineer position, such as PyTorch, OpenCV, C++, and CUDA. This is a complete mismatch in domain and technical stack, resulting in an irrelevant low-fit score.",
+          "error": null
+        },
+        {
+          "id": "case_4_fresh_grad_junior_backend",
+          "title": "Fresh CS Graduate -> Junior Backend Developer",
+          "expected_range": [
+            7.5,
+            9.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.63,
+          "tokens_in": 1468,
+          "tokens_out": 632,
+          "cost_usd": 0.0020204,
+          "matched_skills": [
+            "B.Tech / B.S. in Computer Science",
+            "Python",
+            "REST APIs",
+            "Basic SQL",
+            "Git",
+            "Prior internship or project experience"
+          ],
+          "missing_skills": [],
+          "justification": "David Patel exceeds the junior backend requirements by possessing a B.Tech in Computer Science, hands-on Python and FastAPI development skills, SQL experience, and a relevant software engineering internship. His practical capstone project and CI/CD exposure make him an exceptional fit for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_5_fullstack_engineer_fit",
+          "title": "Full Stack Engineer -> Full Stack Developer Role",
+          "expected_range": [
+            8.0,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.44,
+          "tokens_in": 1384,
+          "tokens_out": 562,
+          "cost_usd": 0.0018202000000000001,
+          "matched_skills": [
+            "Python",
+            "FastAPI",
+            "Django",
+            "React",
+            "PostgreSQL",
+            "3+ years experience"
+          ],
+          "missing_skills": [],
+          "justification": "Elena Rostova is an exceptional match for the role, demonstrating proficiency in all core requirements including Python, FastAPI, Django, React, and PostgreSQL. Her 4 years of relevant experience cleanly satisfies the seniority requirement.",
+          "error": null
+        },
+        {
+          "id": "case_6_cloud_devops_engineer",
+          "title": "Cloud DevOps Engineer -> Cloud Infrastructure Role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 3.06,
+          "tokens_in": 1405,
+          "tokens_out": 591,
+          "cost_usd": 0.001899,
+          "matched_skills": [
+            "AWS",
+            "Terraform",
+            "Kubernetes",
+            "Docker",
+            "CI/CD automation pipelines"
+          ],
+          "missing_skills": [],
+          "justification": "Marcus Vance is an exceptional fit for the Cloud DevOps Engineer role, as he has direct, proven experience with AWS, Terraform, Kubernetes, Docker, and CI/CD pipelines via GitHub Actions. His 4 years of experience exceed the minimum requirements while cleanly addressing all core technical competencies without notable gaps.",
+          "error": null
+        },
+        {
+          "id": "case_7_missing_critical_cloud_stack",
+          "title": "Node.js Developer -> AWS/Kubernetes Backend Role",
+          "expected_range": [
+            4.0,
+            6.0
+          ],
+          "expected_shortlist": false,
+          "score": 2.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 2.5,
+          "latency_s": 2.55,
+          "tokens_in": 1317,
+          "tokens_out": 551,
+          "cost_usd": 0.0017726,
+          "matched_skills": [
+            "4 years of general backend experience"
+          ],
+          "missing_skills": [
+            "Golang",
+            "Java",
+            "Kubernetes orchestration",
+            "AWS Lambda",
+            "DynamoDB",
+            "Serverless architectures"
+          ],
+          "justification": "The candidate fails to meet almost all mandatory technical requirements, lacking Golang/Java, Kubernetes, and AWS serverless expertise. Their stack consists exclusively of JavaScript, Node.js, and MongoDB, resulting in a low fit for this specific role.",
+          "error": null
+        },
+        {
+          "id": "case_8_fresher_ml_intern",
+          "title": "Fresher with ML projects -> ML Engineer Intern",
+          "expected_range": [
+            7.5,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 8.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.0,
+          "latency_s": 2.16,
+          "tokens_in": 1337,
+          "tokens_out": 522,
+          "cost_usd": 0.0017060999999999999,
+          "matched_skills": [
+            "Python",
+            "PyTorch",
+            "scikit-learn",
+            "pandas"
+          ],
+          "missing_skills": [
+            "TensorFlow"
+          ],
+          "justification": "The candidate strongly matches the technical requirements for the Machine Learning Engineer Intern role by possessing Python, PyTorch, scikit-learn, and pandas skills along with relevant internship experience. Only TensorFlow is missing as an alternative framework, but PyTorch proficiency fully covers the deep learning requirement.",
+          "error": null
+        },
+        {
+          "id": "case_9_java_spring_to_django",
+          "title": "Java Spring developer -> Python/Django backend role",
+          "expected_range": [
+            3.5,
+            6.0
+          ],
+          "expected_shortlist": false,
+          "score": 3.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 4.88,
+          "tokens_in": 1300,
+          "tokens_out": 527,
+          "cost_usd": 0.0017075,
+          "matched_skills": [
+            "Docker"
+          ],
+          "missing_skills": [
+            "Python",
+            "Django",
+            "Django REST Framework",
+            "PostgreSQL"
+          ],
+          "justification": "The candidate's experience is exclusively in Java, Spring Boot, and MySQL, which represents a substantial gap since the required stack is Python, Django, and PostgreSQL. While they have the correct number of years of experience, the complete lack of core technical skills makes this a weak fit.",
+          "error": null
+        },
+        {
+          "id": "case_10_data_scientist_to_analyst",
+          "title": "Data Scientist -> Data Analyst role",
+          "expected_range": [
+            7.5,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.0,
+          "latency_s": 5.1,
+          "tokens_in": 1327,
+          "tokens_out": 537,
+          "cost_usd": 0.0017406,
+          "matched_skills": [
+            "SQL",
+            "Excel",
+            "Tableau",
+            "Python for analysis",
+            "Stakeholder presentation"
+          ],
+          "missing_skills": [],
+          "justification": "Meera Joshi exceeds the core requirements by possessing strong proficiency in SQL, Excel, Tableau, and Python, coupled with direct experience presenting insights to leadership. Her background in data science and statistics provides robust domain expertise, making her an exceptional fit for this Data Analyst position.",
+          "error": null
+        },
+        {
+          "id": "case_11_android_to_ios",
+          "title": "Android (Kotlin) developer -> iOS (Swift) role",
+          "expected_range": [
+            3.0,
+            5.5
+          ],
+          "expected_shortlist": false,
+          "score": 1.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 2.75,
+          "latency_s": 2.19,
+          "tokens_in": 1255,
+          "tokens_out": 483,
+          "cost_usd": 0.001584,
+          "matched_skills": [],
+          "missing_skills": [
+            "Swift",
+            "SwiftUI",
+            "UIKit",
+            "Xcode",
+            "App Store release experience"
+          ],
+          "justification": "The candidate has no overlap with the core iOS technical requirements, possessing a background exclusively in Kotlin, Java, and Android development. Therefore, this candidate is an irrelevant match for the iOS Developer position.",
+          "error": null
+        },
+        {
+          "id": "case_12_senior_sre_to_junior_devops",
+          "title": "Senior SRE -> Junior DevOps role (overqualified)",
+          "expected_range": [
+            7.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.61,
+          "tokens_in": 1351,
+          "tokens_out": 555,
+          "cost_usd": 0.0017928,
+          "matched_skills": [
+            "Linux",
+            "Docker",
+            "CI/CD pipelines (GitHub Actions and Jenkins)",
+            "AWS",
+            "Python",
+            "Bash"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate exceeds all technical requirements for the Junior DevOps role, possessing Linux, Docker, AWS, scripting, and CI/CD skills. Their extensive background ensures they are fully qualified to perform the job duties.",
+          "error": null
+        },
+        {
+          "id": "case_13_qa_to_sdet",
+          "title": "QA automation engineer -> SDET role",
+          "expected_range": [
+            8.0,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.27,
+          "tokens_in": 1303,
+          "tokens_out": 551,
+          "cost_usd": 0.0017684,
+          "matched_skills": [
+            "Java",
+            "Selenium WebDriver",
+            "TestNG",
+            "API testing",
+            "RestAssured",
+            "Postman",
+            "CI integration",
+            "Jenkins"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate exceeds core requirements by directly demonstrating strong proficiency in Java, Selenium WebDriver, TestNG, and RestAssured/Postman for API testing alongside Jenkins CI integration. Her hands-on experience building automation frameworks makes her an exceptional fit for the SDET role, and she should be immediately shortlisted for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_14_marketing_to_data_engineer",
+          "title": "Marketing manager -> Data Engineer role",
+          "expected_range": [
+            1.0,
+            2.5
+          ],
+          "expected_shortlist": false,
+          "score": 1.0,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.42,
+          "tokens_in": 1278,
+          "tokens_out": 495,
+          "cost_usd": 0.0016209000000000002,
+          "matched_skills": [],
+          "missing_skills": [
+            "Python",
+            "SQL",
+            "Apache Spark",
+            "Airflow",
+            "AWS or GCP data services"
+          ],
+          "justification": "The candidate has zero technical overlap with the data engineering domain, lacking essential skills such as Python, SQL, and big data tools. This is a non-technical marketing profile applying for a core technical position.",
+          "error": null
+        },
+        {
+          "id": "case_15_fresher_to_staff_engineer",
+          "title": "Fresh graduate -> Staff Engineer (8+ years)",
+          "expected_range": [
+            1.0,
+            3.5
+          ],
+          "expected_shortlist": false,
+          "score": 2.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.24,
+          "tokens_in": 1146,
+          "tokens_out": 433,
+          "cost_usd": 0.0014263,
+          "matched_skills": [
+            "Go",
+            "Java"
+          ],
+          "missing_skills": [
+            "8+ years experience",
+            "distributed systems",
+            "system design leadership",
+            "Kafka",
+            "mentoring engineers"
+          ],
+          "justification": "While the candidate lists familiarity with Go and Java, they lack the required 8+ years of experience, distributed systems background, system design leadership, Kafka expertise, and mentoring capability. This is a severe mismatch for a Staff-level position.",
+          "error": null
+        },
+        {
+          "id": "case_16_react_to_mern_fullstack",
+          "title": "React developer with Node -> MERN full stack role",
+          "expected_range": [
+            8.0,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.4,
+          "tokens_in": 1284,
+          "tokens_out": 517,
+          "cost_usd": 0.0016777,
+          "matched_skills": [
+            "React",
+            "Node.js",
+            "Express",
+            "MongoDB",
+            "REST APIs",
+            "TypeScript",
+            "AWS"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate meets all core requirements including React, Node.js, Express, MongoDB, and REST APIs, while also possessing both nice-to-have skills in TypeScript and AWS. Their professional background at Groww directly demonstrates the required technical depth for this role.",
+          "error": null
+        },
+        {
+          "id": "case_17_data_engineer_fit",
+          "title": "Data Engineer -> Data Engineer role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.31,
+          "tokens_in": 1317,
+          "tokens_out": 528,
+          "cost_usd": 0.0017151,
+          "matched_skills": [
+            "Python",
+            "SQL",
+            "Apache Spark",
+            "Airflow",
+            "AWS"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate matches all core technical requirements including Python, SQL, Apache Spark, Airflow, and AWS data services. With verified experience building PySpark pipelines and orchestrating workflows since 2021, this is an exceptional fit for the role.",
+          "error": null
+        },
+        {
+          "id": "case_18_flask_to_go_kafka",
+          "title": "Python/Flask developer -> Go + Kafka backend role",
+          "expected_range": [
+            2.5,
+            5.0
+          ],
+          "expected_shortlist": false,
+          "score": 2.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.41,
+          "tokens_in": 1228,
+          "tokens_out": 510,
+          "cost_usd": 0.0016434000000000002,
+          "matched_skills": [
+            "Backend development experience"
+          ],
+          "missing_skills": [
+            "Go",
+            "gRPC",
+            "Kafka",
+            "PostgreSQL",
+            "Microservices architecture",
+            "3+ years of experience"
+          ],
+          "justification": "The candidate completely lacks the core technical stack required by the job description, including Go, gRPC, Kafka, and PostgreSQL. Furthermore, they do not meet the 3+ years of professional experience requirement, making this an irrelevant fit for the role.",
+          "error": null
+        },
+        {
+          "id": "case_19_nlp_researcher_to_llm_engineer",
+          "title": "NLP researcher -> production LLM engineer",
+          "expected_range": [
+            4.0,
+            6.5
+          ],
+          "expected_shortlist": false,
+          "score": 4.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.67,
+          "tokens_in": 1311,
+          "tokens_out": 550,
+          "cost_usd": 0.0017683,
+          "matched_skills": [
+            "Python",
+            "NLP"
+          ],
+          "missing_skills": [
+            "production RAG systems",
+            "vector databases (Pinecone/pgvector/FAISS)",
+            "FastAPI services",
+            "LLM API integration",
+            "evaluation of LLM outputs"
+          ],
+          "justification": "The candidate's profile is heavily focused on academic research (fine-tuning BERT/T5 and publishing papers) rather than applied LLM engineering. They miss all critical production requirements such as RAG systems, vector databases, FastAPI, and LLM API integrations.",
+          "error": null
+        },
+        {
+          "id": "case_20_embedded_fit",
+          "title": "Embedded C engineer -> Firmware role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.38,
+          "tokens_in": 1337,
+          "tokens_out": 553,
+          "cost_usd": 0.0017836,
+          "matched_skills": [
+            "Embedded C",
+            "ARM Cortex-M",
+            "FreeRTOS",
+            "SPI",
+            "I2C",
+            "UART",
+            "JTAG"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate meets or exceeds all core technical requirements including Embedded C, ARM Cortex-M, FreeRTOS, communication protocols, and JTAG debugging. With over 4 years of direct professional experience in the required domain, they represent an exceptional fit for the position.",
+          "error": null
+        },
+        {
+          "id": "case_21_security_to_frontend",
+          "title": "Security analyst -> Frontend developer role",
+          "expected_range": [
+            1.0,
+            3.0
+          ],
+          "expected_shortlist": false,
+          "score": 1.0,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.0,
+          "latency_s": 2.1,
+          "tokens_in": 1176,
+          "tokens_out": 431,
+          "cost_usd": 0.0014302999999999998,
+          "matched_skills": [],
+          "missing_skills": [
+            "React",
+            "TypeScript",
+            "CSS",
+            "Responsive Design",
+            "REST API Integration"
+          ],
+          "justification": "The candidate's profile is completely irrelevant to the Frontend Developer role, showing skills exclusively in Splunk, Linux, and SIEM with no overlap in React, TypeScript, or CSS. Due to a total lack of required technical competencies, the candidate receives the lowest possible score.",
+          "error": null
+        },
+        {
+          "id": "case_22_designer_fit",
+          "title": "UI/UX designer -> Product Designer role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.77,
+          "tokens_in": 1298,
+          "tokens_out": 543,
+          "cost_usd": 0.0017469,
+          "matched_skills": [
+            "Figma",
+            "User Research",
+            "Wireframing and Prototyping",
+            "Design Systems",
+            "Usability Testing"
+          ],
+          "missing_skills": [],
+          "justification": "Riya Shah possesses all required technical and soft skills including Figma, user research, wireframing, prototyping, design systems, and usability testing with proven impact. Her timeline of experience matches the 3+ years needed for the role, making her an exceptional fit for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_23_fresher_mern_to_junior_fullstack",
+          "title": "Fresher with MERN projects -> Junior Full Stack role",
+          "expected_range": [
+            7.5,
+            9.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.45,
+          "tokens_in": 1283,
+          "tokens_out": 484,
+          "cost_usd": 0.0015948999999999998,
+          "matched_skills": [
+            "JavaScript",
+            "React",
+            "Node.js",
+            "MongoDB",
+            "Git"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate possesses all core technical requirements including JavaScript, React, Node.js, MongoDB, and Git. Practical internship experience further validates her fit for this junior full-stack position.",
+          "error": null
+        },
+        {
+          "id": "case_24_dotnet_fit",
+          "title": ".NET developer -> .NET backend role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.52,
+          "tokens_in": 1271,
+          "tokens_out": 517,
+          "cost_usd": 0.0016738,
+          "matched_skills": [
+            "C#",
+            "ASP.NET Core",
+            "SQL Server",
+            "Entity Framework",
+            "Azure"
+          ],
+          "missing_skills": [],
+          "justification": "Nikhil Rao completely matches all core technical requirements including C#, ASP.NET Core, SQL Server, Entity Framework, and Azure, backed by relevant professional experience since 2021. This is an exceptional fit and the candidate should be shortlisted for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_25_keyword_stuffed",
+          "title": "Keyword-stuffed resume with no real experience -> Senior Cloud role",
+          "expected_range": [
+            1.0,
+            4.0
+          ],
+          "expected_shortlist": false,
+          "score": 3.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.0,
+          "latency_s": 2.91,
+          "tokens_in": 1285,
+          "tokens_out": 541,
+          "cost_usd": 0.001738,
+          "matched_skills": [
+            "AWS",
+            "Kubernetes",
+            "Terraform",
+            "Python"
+          ],
+          "missing_skills": [
+            "production on-call experience",
+            "5+ years of relevant cloud engineering experience"
+          ],
+          "justification": "While the candidate lists several required technical tools like AWS, Kubernetes, Terraform, and Python in their skill set, they lack the required 5+ years of seniority and any professional engineering or production on-call experience. This constitutes a weak fit for a senior role.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "cases_ok": 25,
+        "cases_failed": 0,
+        "shortlist_accuracy": 1.0,
+        "shortlist_precision": 1.0,
+        "shortlist_recall": 1.0,
+        "false_shortlists": 0,
+        "missed_shortlists": 0,
+        "score_in_range_rate": 0.8,
+        "mae_vs_midpoint": 0.97,
+        "spearman_expected_vs_actual": 0.8889530541002253,
+        "latency_mean_s": 2.7784,
+        "latency_median_s": 2.55,
+        "latency_p95_s": 5.39,
+        "tokens_in_mean": 1314.52,
+        "tokens_out_mean": 534.8,
+        "cost_per_resume_usd": 0.0017313559999999999
+      },
+      "results": [
+        {
+          "id": "case_1_ideal_senior_fit",
+          "title": "Senior Python Backend Engineer -> Senior Backend Role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.82,
+          "tokens_in": 1607,
+          "tokens_out": 712,
+          "cost_usd": 0.0022621,
+          "matched_skills": [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "Redis",
+            "Docker",
+            "Cloud infrastructure / AWS",
+            "REST APIs",
+            "4+ years experience"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate hits every single core technical requirement, including Python, FastAPI, PostgreSQL, Redis, and Docker, backed by 5 years of relevant professional experience. Strong project achievements such as optimizing high-throughput microservices make this an exceptional fit for the role.",
+          "error": null
+        },
+        {
+          "id": "case_2_frontend_applying_backend_go",
+          "title": "Junior Frontend Developer -> Senior Go/K8s Role",
+          "expected_range": [
+            1.0,
+            3.5
+          ],
+          "expected_shortlist": false,
+          "score": 1.0,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.55,
+          "tokens_in": 1334,
+          "tokens_out": 558,
+          "cost_usd": 0.0017951999999999998,
+          "matched_skills": [],
+          "missing_skills": [
+            "Golang",
+            "Kubernetes",
+            "gRPC",
+            "Distributed consensus protocols (Raft/Paxos)",
+            "5+ years of experience in distributed systems"
+          ],
+          "justification": "The candidate's background is entirely focused on frontend web development (React, JavaScript, CSS) with zero overlap with the required backend, Golang, Kubernetes, and distributed systems stack. This is a complete domain mismatch, resulting in the lowest possible fit score.",
+          "error": null
+        },
+        {
+          "id": "case_3_data_analyst_applying_cv_ml",
+          "title": "Data Analyst -> Computer Vision / C++ ML Engineer",
+          "expected_range": [
+            3.0,
+            5.0
+          ],
+          "expected_shortlist": false,
+          "score": 1.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 2.5,
+          "latency_s": 2.9,
+          "tokens_in": 1372,
+          "tokens_out": 573,
+          "cost_usd": 0.0018441,
+          "matched_skills": [],
+          "missing_skills": [
+            "PyTorch",
+            "OpenCV",
+            "C++",
+            "CUDA kernel optimization",
+            "TensorRT/ONNX edge deployment",
+            "Computer Vision domain expertise"
+          ],
+          "justification": "The candidate exhibits zero overlap with the core technical stack, lacking PyTorch, OpenCV, C++, CUDA, and model deployment experience. This is an irrelevant domain shift from data analytics to computer vision, warranting a low fit score.",
+          "error": null
+        },
+        {
+          "id": "case_4_fresh_grad_junior_backend",
+          "title": "Fresh CS Graduate -> Junior Backend Developer",
+          "expected_range": [
+            7.5,
+            9.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 5.39,
+          "tokens_in": 1396,
+          "tokens_out": 542,
+          "cost_usd": 0.0017738,
+          "matched_skills": [
+            "B.Tech in Computer Science",
+            "Python",
+            "REST APIs",
+            "SQL",
+            "Git",
+            "Prior internship experience"
+          ],
+          "missing_skills": [],
+          "justification": "David Patel exceeds the junior-level requirements by possessing a Computer Science degree, proven project and internship experience in Python and FastAPI, and foundational skills in SQL and Git. The candidate is an exceptional fit and should be immediately shortlisted for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_5_fullstack_engineer_fit",
+          "title": "Full Stack Engineer -> Full Stack Developer Role",
+          "expected_range": [
+            8.0,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.46,
+          "tokens_in": 1375,
+          "tokens_out": 573,
+          "cost_usd": 0.0018449999999999999,
+          "matched_skills": [
+            "Python",
+            "FastAPI",
+            "Django",
+            "React",
+            "PostgreSQL",
+            "RESTful API integration"
+          ],
+          "missing_skills": [],
+          "justification": "Elena Rostova meets or exceeds all core requirements of the job description, possessing proficiency in Python with FastAPI and Django, React, and PostgreSQL. Her 4 years of experience as a Full Stack Engineer align well with the seniority expectations, making her an exceptional fit for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_6_cloud_devops_engineer",
+          "title": "Cloud DevOps Engineer -> Cloud Infrastructure Role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.84,
+          "tokens_in": 1382,
+          "tokens_out": 564,
+          "cost_usd": 0.0018246,
+          "matched_skills": [
+            "AWS",
+            "Terraform",
+            "Kubernetes",
+            "Docker",
+            "CI/CD automation pipelines"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate possesses all core technical skills requested in the job description, including AWS, Terraform, Kubernetes, Docker, and CI/CD automation via GitHub Actions. With 4 years of relevant professional experience, they exceed the minimum seniority requirement and show strong project proof in managing production environments.",
+          "error": null
+        },
+        {
+          "id": "case_7_missing_critical_cloud_stack",
+          "title": "Node.js Developer -> AWS/Kubernetes Backend Role",
+          "expected_range": [
+            4.0,
+            6.0
+          ],
+          "expected_shortlist": false,
+          "score": 2.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 2.5,
+          "latency_s": 2.16,
+          "tokens_in": 1317,
+          "tokens_out": 535,
+          "cost_usd": 0.0017326,
+          "matched_skills": [
+            "Backend development experience"
+          ],
+          "missing_skills": [
+            "Golang",
+            "Java",
+            "Kubernetes",
+            "AWS Lambda",
+            "DynamoDB"
+          ],
+          "justification": "The candidate completely lacks the mandatory technical stack including Golang, Java, Kubernetes, and AWS serverless technologies like Lambda and DynamoDB. Consequently, they are not a viable fit for this senior backend engineering position.",
+          "error": null
+        },
+        {
+          "id": "case_8_fresher_ml_intern",
+          "title": "Fresher with ML projects -> ML Engineer Intern",
+          "expected_range": [
+            7.5,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.0,
+          "latency_s": 2.33,
+          "tokens_in": 1334,
+          "tokens_out": 503,
+          "cost_usd": 0.0016576999999999998,
+          "matched_skills": [
+            "Python",
+            "PyTorch",
+            "scikit-learn",
+            "pandas"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate possesses all the core technical requirements including Python, PyTorch, scikit-learn, and pandas, alongside hands-on AI research intern experience. They are a student matching the exact profile requested by the job description and should be strongly considered for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_9_java_spring_to_django",
+          "title": "Java Spring developer -> Python/Django backend role",
+          "expected_range": [
+            3.5,
+            6.0
+          ],
+          "expected_shortlist": false,
+          "score": 3.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.59,
+          "tokens_in": 1297,
+          "tokens_out": 531,
+          "cost_usd": 0.0017166,
+          "matched_skills": [
+            "Docker"
+          ],
+          "missing_skills": [
+            "Python",
+            "Django",
+            "Django REST Framework",
+            "PostgreSQL",
+            "Celery"
+          ],
+          "justification": "The candidate is a Java and Spring Boot developer with zero experience in Python, Django, or PostgreSQL, which are core requirements for the role. Although they have the right amount of overall experience and know Docker, the lack of overlap in the primary technology stack makes this a weak fit.",
+          "error": null
+        },
+        {
+          "id": "case_10_data_scientist_to_analyst",
+          "title": "Data Scientist -> Data Analyst role",
+          "expected_range": [
+            7.5,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.0,
+          "latency_s": 2.19,
+          "tokens_in": 1323,
+          "tokens_out": 531,
+          "cost_usd": 0.0017243999999999998,
+          "matched_skills": [
+            "SQL",
+            "Excel",
+            "Tableau",
+            "Python for analysis",
+            "1+ years of experience presenting insights to stakeholders"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate fully satisfies all technical requirements including SQL, Python, Excel, and Tableau, alongside proven experience presenting findings to leadership. This strong overlap of skills and relevant background makes her an exceptional fit for the role.",
+          "error": null
+        },
+        {
+          "id": "case_11_android_to_ios",
+          "title": "Android (Kotlin) developer -> iOS (Swift) role",
+          "expected_range": [
+            3.0,
+            5.5
+          ],
+          "expected_shortlist": false,
+          "score": 1.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 2.75,
+          "latency_s": 2.93,
+          "tokens_in": 1255,
+          "tokens_out": 498,
+          "cost_usd": 0.0016215000000000001,
+          "matched_skills": [],
+          "missing_skills": [
+            "Swift",
+            "SwiftUI",
+            "UIKit",
+            "Xcode",
+            "App Store release experience"
+          ],
+          "justification": "The candidate completely lacks the core technical requirements for the iOS Developer role, possessing an Android background in Kotlin and Jetpack Compose instead. Because there is no overlap with Swift, SwiftUI, UIKit, or Xcode, the candidate is a low fit and should not be interviewed for this position.",
+          "error": null
+        },
+        {
+          "id": "case_12_senior_sre_to_junior_devops",
+          "title": "Senior SRE -> Junior DevOps role (overqualified)",
+          "expected_range": [
+            7.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.49,
+          "tokens_in": 1351,
+          "tokens_out": 573,
+          "cost_usd": 0.0018378,
+          "matched_skills": [
+            "Linux",
+            "Docker",
+            "CI/CD pipelines (GitHub Actions or Jenkins)",
+            "basic AWS",
+            "scripting in Bash or Python"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate fully covers all technical requirements for the role, including Linux, Docker, AWS, CI/CD tools like GitHub Actions and Jenkins, and scripting in Python and Bash. Although the candidate is overqualified with 7 years of experience, their extensive skill set ensures they are an exceptional fit for the technical demands.",
+          "error": null
+        },
+        {
+          "id": "case_13_qa_to_sdet",
+          "title": "QA automation engineer -> SDET role",
+          "expected_range": [
+            8.0,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.83,
+          "tokens_in": 1301,
+          "tokens_out": 526,
+          "cost_usd": 0.0017052999999999999,
+          "matched_skills": [
+            "Java",
+            "Selenium WebDriver",
+            "TestNG",
+            "API testing",
+            "Postman",
+            "RestAssured",
+            "CI integration"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate demonstrates exceptional alignment with the job description, possessing direct experience in Java, Selenium, TestNG, and RestAssured. Furthermore, practical experience in Jenkins CI integration makes this an ideal candidate to shortlist for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_14_marketing_to_data_engineer",
+          "title": "Marketing manager -> Data Engineer role",
+          "expected_range": [
+            1.0,
+            2.5
+          ],
+          "expected_shortlist": false,
+          "score": 1.0,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.72,
+          "tokens_in": 1275,
+          "tokens_out": 506,
+          "cost_usd": 0.0016475,
+          "matched_skills": [],
+          "missing_skills": [
+            "Python",
+            "SQL",
+            "Apache Spark",
+            "Airflow",
+            "AWS or GCP data services"
+          ],
+          "justification": "The candidate's background is in marketing strategy and campaign management with zero overlap with the required data engineering stack of Python, SQL, Spark, Airflow, and cloud services. This is a completely irrelevant profile for the role and should not be shortlisted.",
+          "error": null
+        },
+        {
+          "id": "case_15_fresher_to_staff_engineer",
+          "title": "Fresh graduate -> Staff Engineer (8+ years)",
+          "expected_range": [
+            1.0,
+            3.5
+          ],
+          "expected_shortlist": false,
+          "score": 2.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 1.94,
+          "tokens_in": 1151,
+          "tokens_out": 427,
+          "cost_usd": 0.0014128,
+          "matched_skills": [
+            "Go",
+            "Java"
+          ],
+          "missing_skills": [
+            "8+ years experience",
+            "Distributed systems",
+            "System design leadership",
+            "Kafka",
+            "Mentoring engineers"
+          ],
+          "justification": "Although the candidate lists programming languages required for the role (Go and Java), they completely lack the requisite years of experience, distributed systems background, and leadership capabilities. This represents a fundamental gap between a student graduate and a Staff Software Engineer.",
+          "error": null
+        },
+        {
+          "id": "case_16_react_to_mern_fullstack",
+          "title": "React developer with Node -> MERN full stack role",
+          "expected_range": [
+            8.0,
+            9.5
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 2.58,
+          "tokens_in": 1284,
+          "tokens_out": 528,
+          "cost_usd": 0.0017052,
+          "matched_skills": [
+            "React",
+            "Node.js",
+            "Express",
+            "MongoDB",
+            "REST APIs",
+            "TypeScript",
+            "AWS"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate meets all core technical requirements including React, Node.js, Express, MongoDB, and REST APIs, while also possessing the nice-to-have skills of TypeScript and AWS. Their professional background at Groww directly matches the role's needs, making them an exceptional fit for the position.",
+          "error": null
+        },
+        {
+          "id": "case_17_data_engineer_fit",
+          "title": "Data Engineer -> Data Engineer role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.26,
+          "tokens_in": 1308,
+          "tokens_out": 536,
+          "cost_usd": 0.0017324,
+          "matched_skills": [
+            "Python",
+            "SQL",
+            "Apache Spark",
+            "Airflow",
+            "AWS"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate matches 100% of the core technical requirements including Python, SQL, Apache Spark, Airflow, and AWS data services with hands-on production experience. The seniority level is well-aligned with the role's expectations, making this an exceptional fit for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_18_flask_to_go_kafka",
+          "title": "Python/Flask developer -> Go + Kafka backend role",
+          "expected_range": [
+            2.5,
+            5.0
+          ],
+          "expected_shortlist": false,
+          "score": 2.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.23,
+          "tokens_in": 1228,
+          "tokens_out": 508,
+          "cost_usd": 0.0016384,
+          "matched_skills": [
+            "Backend Developer experience"
+          ],
+          "missing_skills": [
+            "Go",
+            "gRPC",
+            "Kafka",
+            "PostgreSQL",
+            "microservices in production"
+          ],
+          "justification": "The candidate lacks all core technical requirements of the role, including Go, gRPC, Kafka, and PostgreSQL, relying instead on a Python and Flask stack. Due to substantial skill gaps and lower seniority, this is a low fit and should not be shortlisted for an interview.",
+          "error": null
+        },
+        {
+          "id": "case_19_nlp_researcher_to_llm_engineer",
+          "title": "NLP researcher -> production LLM engineer",
+          "expected_range": [
+            4.0,
+            6.5
+          ],
+          "expected_shortlist": false,
+          "score": 4.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.75,
+          "latency_s": 3.02,
+          "tokens_in": 1311,
+          "tokens_out": 543,
+          "cost_usd": 0.0017508,
+          "matched_skills": [
+            "Python",
+            "NLP"
+          ],
+          "missing_skills": [
+            "production RAG systems",
+            "vector databases",
+            "FastAPI services",
+            "LLM API integration",
+            "evaluation of LLM outputs"
+          ],
+          "justification": "While the candidate possesses a strong academic background in NLP with Python and PyTorch, they lack critical applied engineering skills such as production RAG systems, vector databases, FastAPI, and LLM API integrations. Therefore, this candidate is a weak fit for an applied LLM Engineer position.",
+          "error": null
+        },
+        {
+          "id": "case_20_embedded_fit",
+          "title": "Embedded C engineer -> Firmware role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.51,
+          "tokens_in": 1337,
+          "tokens_out": 551,
+          "cost_usd": 0.0017786,
+          "matched_skills": [
+            "Embedded C",
+            "ARM Cortex-M",
+            "FreeRTOS",
+            "SPI/I2C/UART",
+            "JTAG"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate successfully matches 100% of the core requirements outlined in the job description, including Embedded C, ARM Cortex-M, FreeRTOS, communication protocols, and JTAG debugging. Their extensive professional experience at Bosch confirms they possess the necessary domain expertise.",
+          "error": null
+        },
+        {
+          "id": "case_21_security_to_frontend",
+          "title": "Security analyst -> Frontend developer role",
+          "expected_range": [
+            1.0,
+            3.0
+          ],
+          "expected_shortlist": false,
+          "score": 1.0,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.0,
+          "latency_s": 2.69,
+          "tokens_in": 1185,
+          "tokens_out": 435,
+          "cost_usd": 0.0014429999999999998,
+          "matched_skills": [],
+          "missing_skills": [
+            "React",
+            "TypeScript",
+            "CSS",
+            "responsive design",
+            "REST API integration"
+          ],
+          "justification": "The candidate's profile is entirely focused on security operations (Splunk, SIEM, Incident Response) with no overlap with the required frontend development stack of React, TypeScript, and CSS. This represents an irrelevant domain fit resulting in the lowest possible score.",
+          "error": null
+        },
+        {
+          "id": "case_22_designer_fit",
+          "title": "UI/UX designer -> Product Designer role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.55,
+          "tokens_in": 1298,
+          "tokens_out": 543,
+          "cost_usd": 0.0017469,
+          "matched_skills": [
+            "Figma",
+            "User Research",
+            "Wireframing and Prototyping",
+            "Design Systems",
+            "Usability Testing"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate matches all core technical and soft skill requirements outlined in the job description, including Figma, user research, wireframing, prototyping, design systems, and usability testing. With solid experience at a reputable company since 2021, this candidate is an exceptional fit for the role.",
+          "error": null
+        },
+        {
+          "id": "case_23_fresher_mern_to_junior_fullstack",
+          "title": "Fresher with MERN projects -> Junior Full Stack role",
+          "expected_range": [
+            7.5,
+            9.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": false,
+          "abs_error_vs_midpoint": 1.25,
+          "latency_s": 2.53,
+          "tokens_in": 1283,
+          "tokens_out": 487,
+          "cost_usd": 0.0016024,
+          "matched_skills": [
+            "JavaScript",
+            "React",
+            "Node.js",
+            "MongoDB",
+            "Git"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate possesses all core technical skills required for the role, including JavaScript, React, Node.js, MongoDB, and Git. Practical experience gained through a web development internship makes this an exceptional fit for a junior position.",
+          "error": null
+        },
+        {
+          "id": "case_24_dotnet_fit",
+          "title": ".NET developer -> .NET backend role",
+          "expected_range": [
+            8.5,
+            10.0
+          ],
+          "expected_shortlist": true,
+          "score": 9.5,
+          "verdict": "Strong Fit",
+          "shortlisted": true,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 0.25,
+          "latency_s": 2.28,
+          "tokens_in": 1271,
+          "tokens_out": 523,
+          "cost_usd": 0.0016888,
+          "matched_skills": [
+            "C#",
+            "ASP.NET Core",
+            "SQL Server",
+            "Entity Framework",
+            "Azure"
+          ],
+          "missing_skills": [],
+          "justification": "The candidate matches all core technical requirements including C#, ASP.NET Core, SQL Server, Entity Framework, and Azure, backed by relevant professional experience since 2021. Their hands-on background in developing ASP.NET Core Web APIs and deploying to Azure App Service makes them an exceptional fit for the role.",
+          "error": null
+        },
+        {
+          "id": "case_25_keyword_stuffed",
+          "title": "Keyword-stuffed resume with no real experience -> Senior Cloud role",
+          "expected_range": [
+            1.0,
+            4.0
+          ],
+          "expected_shortlist": false,
+          "score": 3.5,
+          "verdict": "Low Fit",
+          "shortlisted": false,
+          "shortlist_correct": true,
+          "in_range": true,
+          "abs_error_vs_midpoint": 1.0,
+          "latency_s": 5.67,
+          "tokens_in": 1288,
+          "tokens_out": 564,
+          "cost_usd": 0.0017964,
+          "matched_skills": [
+            "AWS",
+            "Kubernetes",
+            "Terraform",
+            "Python"
+          ],
+          "missing_skills": [
+            "5+ years of Senior Cloud Engineer experience",
+            "Production on-call experience",
+            "Relevant cloud engineering professional background"
+          ],
+          "justification": "While the candidate lists some relevant technical skills like AWS, Kubernetes, Terraform, and Python, they completely lack the required seniority, professional tenure, and on-call production experience. This represents a substantial gap for a senior-level role.",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "run_to_run": {
+    "cases_compared": 25,
+    "identical_scores": 24,
+    "max_score_spread": 1.0,
+    "mean_score_spread": 0.04,
+    "shortlist_decision_flips": 0
+  }
+}
