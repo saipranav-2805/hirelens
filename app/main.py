@@ -1,4 +1,4 @@
-"""Main FastAPI Application Entrypoint for Smart Resume Screener."""
+"""Main FastAPI Application Entrypoint for HireLens."""
 
 import logging
 import os
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Smart Resume Screener API",
+    title="HireLens API",
     description=(
         "Technical Hiring Screener: Extracts structured resume data and computes "
         "transparent candidate-to-job match scores (1-10) with skill breakdowns and justification."
@@ -81,7 +81,7 @@ async def root_demo_page():
     static_file = os.path.join(os.path.dirname(__file__), "..", "static", "index.html")
     if os.path.exists(static_file):
         return FileResponse(static_file)
-    return {"message": "Smart Resume Screener API is running. Visit /docs for Swagger UI."}
+    return {"message": "HireLens API is running. Visit /docs for Swagger UI."}
 
 
 @app.get("/health", tags=["System"])
@@ -89,7 +89,7 @@ async def health_check():
     """Returns system status and active configuration."""
     return {
         "status": "healthy",
-        "service": "Smart Resume Screener",
+        "service": "HireLens",
         "llm_model": settings.gemini_model,
         "api_key_configured": not is_placeholder_key(settings.gemini_api_key),
         "score_threshold": settings.score_threshold,
