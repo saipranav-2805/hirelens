@@ -5,9 +5,9 @@ from raw resume text using JSON mode / Structured Outputs adhering strictly
 to the `StructuredResume` Pydantic schema without hallucinations.
 """
 
-import re
-import json
 import logging
+import re
+from datetime import datetime
 from typing import Optional, List, Dict, Any
 
 from app.config import settings
@@ -30,6 +30,34 @@ CRITICAL CONSTRAINTS - ZERO HALLUCINATION POLICY:
    - soft_skills: leadership, teamwork, communication, etc. (ONLY if explicitly stated in text).
 5. Output must strictly conform to the required JSON schema with 100% fidelity to the input document.
 """
+
+
+_YEAR_RANGE = re.compile(
+    r"\b((?:19|20)\d{2})\s*(?:-|–|to)\s*((?:19|20)\d{2}|present|current|now)\b", re.IGNORECASE
+)
+
+
+def _years_from_date_ranges(section_text: str, current_year: Optional[int] = None) -> float:
+    """Sums year ranges like '2019 - 2021' or '2021 - Present', merging overlaps."""
+    current_year = current_year or datetime.now().year
+    spans = []
+    for start, end in _YEAR_RANGE.findall(section_text):
+        s_year = int(start)
+        e_year = current_year if not end[0].isdigit() else int(end)
+        if s_year <= e_year:
+            spans.append((s_year, max(e_year, s_year)))
+    spans.sort()
+    total, cur_start, cur_end = 0, None, None
+    for a, b in spans:
+        if cur_end is None or a > cur_end:
+            if cur_end is not None:
+                total += cur_end - cur_start
+            cur_start, cur_end = a, b
+        else:
+            cur_end = max(cur_end, b)
+    if cur_end is not None:
+        total += cur_end - cur_start
+    return float(total)
 
 
 class ResumeExtractor:
@@ -82,7 +110,7 @@ class ResumeExtractor:
 
         # Candidate name: first non-header line (usually top of resume)
         first_line = lines[0]
-        candidate_name = re.sub(r"[|•].*", "", first_line).strip()
+        candidate_name = re.sub(r"\s+", " ", re.sub(r"[|•].*", "", first_line)).strip()
         if not candidate_name or len(candidate_name) > 60:
             candidate_name = "Candidate"
 
@@ -211,12 +239,14 @@ class ResumeExtractor:
                 ))
 
         # Estimate total experience years based on date ranges or explicitly mentioned years
+        # Only from evidence in the text: an explicit "N years of experience" statement,
+        # otherwise the year ranges inside the EXPERIENCE section. Never guessed.
         total_exp = 0.0
-        exp_years_match = re.search(r"(\d+)\+?\s*years?\s*(?:of)?\s*(?:experience|experience in)", raw_text, re.IGNORECASE)
+        exp_years_match = re.search(r"(\d+(?:\.\d+)?)\+?\s*years?\s*(?:of\s*)?(?:professional\s*|industry\s*)?experience", raw_text, re.IGNORECASE)
         if exp_years_match:
             total_exp = float(exp_years_match.group(1))
-        elif experience_list:
-            total_exp = float(len(experience_list) * 2.0)
+        elif exp_match:
+            total_exp = _years_from_date_ranges(exp_match.group(1))
 
         return StructuredResume(
             candidate_name=candidate_name,

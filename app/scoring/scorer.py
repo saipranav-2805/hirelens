@@ -22,6 +22,17 @@ from app.llm import LLMResult, generate_structured
 logger = logging.getLogger(__name__)
 
 
+# Mock-mode requirement catalog: lowercase lookup key -> display name.
+TECH_CATALOG = {
+    "python": "Python", "fastapi": "FastAPI", "flask": "Flask", "django": "Django", "sql": "SQL",
+    "postgresql": "PostgreSQL", "mysql": "MySQL", "redis": "Redis", "docker": "Docker",
+    "kubernetes": "Kubernetes", "aws": "AWS", "gcp": "GCP", "azure": "Azure", "react": "React",
+    "javascript": "JavaScript", "typescript": "TypeScript", "golang": "Golang", "c++": "C++",
+    "java": "Java", "terraform": "Terraform", "ci/cd": "CI/CD", "git": "Git", "linux": "Linux",
+    "pytorch": "PyTorch", "opencv": "OpenCV",
+}
+
+
 def verdict_for(score: float) -> str:
     """Single source of truth for the verdict bands used in the prompt and the mock."""
     if score >= 7.5:
@@ -105,12 +116,6 @@ class ResumeScorer:
         candidate_skills_lower = {s.lower() for s in all_candidate_skills}
 
         # Extract requirements mentioned in JD
-        TECH_CATALOG = [
-            "python", "fastapi", "flask", "django", "sql", "postgresql", "mysql", "redis",
-            "docker", "kubernetes", "aws", "gcp", "azure", "react", "javascript", "typescript",
-            "golang", "c++", "java", "terraform", "ci/cd", "git", "linux", "pytorch", "opencv"
-        ]
-        
         jd_reqs = [t for t in TECH_CATALOG if re.search(rf"\b{re.escape(t)}\b", jd_lower)]
         
         # Check non-tech / completely irrelevant domain
@@ -127,7 +132,7 @@ class ResumeScorer:
                 verdict="Low Fit",
                 is_shortlisted=False,
                 matched_skills=[],
-                missing_skills=[t.capitalize() for t in jd_reqs[:5]],
+                missing_skills=[TECH_CATALOG[t] for t in jd_reqs[:5]],
                 experience_fit_summary="Background is in a completely unrelated domain with zero software engineering alignment.",
                 justification="Candidate has no software development experience or technical skill overlap with the job description.",
             )
@@ -136,9 +141,9 @@ class ResumeScorer:
         missing = []
         for req in jd_reqs:
             if req in candidate_skills_lower or any(req in cs for cs in candidate_skills_lower):
-                matched.append(req.capitalize())
+                matched.append(TECH_CATALOG[req])
             else:
-                missing.append(req.capitalize())
+                missing.append(TECH_CATALOG[req])
 
         # If JD didn't match known tech catalog, extract simple words
         if not jd_reqs:
