@@ -29,13 +29,15 @@ Your job is to evaluate a candidate's structured resume against a specific Job D
 Scoring Rubric (1.0 to 10.0 scale):
 - 9.0 – 10.0 (Exceptional Fit): Meets or exceeds all core technical skills, required experience level, and domain expertise with strong project proof.
 - 7.0 – 8.9 (Strong Fit / Shortlist): Matches all core/critical technical skills; minor gaps in non-essential nice-to-haves.
-- 5.0 – 6.9 (Moderate / Borderline Fit): Partial skill overlap (e.g. knows some frontend but lacks key backend/cloud requirements, or experience level is slightly mismatched).
+- 5.0 – 6.9 (Moderate / Borderline Fit): Partial skill overlap (e.g. knows some frontend but lacks key backend/cloud requirements, or experience is slightly below what the role requires).
 - 3.0 – 4.9 (Weak Fit): Substantial gaps in core stack (e.g. Python dev applying for C++ Embedded role, or fresh graduate applying for Lead Architect).
 - 1.0 – 2.9 (Irrelevant / Low Fit): Completely different domain or zero overlap with requirements (e.g. chef, retail, non-tech applying for software engineering).
 
 Evaluation Instructions:
 1. Objectively identify which JD requirements are met (`matched_skills`) and which critical requirements are missing or weak (`missing_skills`).
 2. Evaluate experience depth and seniority level alignment in `experience_fit_summary`. If the role requires Senior (4+ years) and the candidate has < 1 year, heavily penalize the score even if keywords match.
+   More experience than the role asks for is NOT a gap: a candidate who meets every requirement and has extra seniority must score at least as high as one who just meets them.
+   Never lower the score for overqualification, retention or "flight" risk, salary expectations, or any other guess about the candidate's motives. Judge only skills and experience against the JD.
 3. Provide a clear, unbiased 2-3 sentence `justification` explicitly mentioning the overlapping and missing skills that justified the score.
 4. Set `is_shortlisted` to true if `match_score` is >= {threshold}.
 5. Set `verdict` to:

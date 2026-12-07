@@ -6,7 +6,7 @@ import pytest
 
 from app.extraction.extractor import ResumeExtractor
 from app.models.resume import ContactInfo, StructuredResume
-from app.scoring.scorer import ResumeScorer, verdict_for
+from app.scoring.scorer import SCORING_SYSTEM_PROMPT, ResumeScorer, verdict_for
 
 
 @pytest.mark.parametrize("score,expected", [(9.0, "Strong Fit"), (7.5, "Strong Fit"), (7.4, "Moderate Fit"), (5.5, "Moderate Fit"), (5.4, "Low Fit")])
@@ -66,3 +66,10 @@ def test_benchmark_dataset_is_well_formed():
         assert 1.0 <= lo <= hi <= 10.0
         assert case["resume_text"].strip() and case["job_description"].strip()
         assert isinstance(case["expected_shortlist"], bool)
+
+
+def test_scoring_prompt_forbids_overqualification_penalty():
+    # Benchmark case 12 (senior SRE -> junior DevOps) was rejected for "retention risk".
+    prompt = SCORING_SYSTEM_PROMPT.lower()
+    assert "never lower the score for overqualification" in prompt
+    assert "more experience than the role asks for is not a gap" in prompt
