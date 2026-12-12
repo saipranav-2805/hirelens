@@ -29,6 +29,22 @@ def test_anonymizer_handles_pdf_layout_spacing_in_name():
     assert "Samantha" not in anonymized and "Green" not in anonymized
 
 
+def test_anonymizer_redacts_indian_phone_and_location():
+    text = "Asha Verma\n+91 98765 43210 | Vadodara, Gujarat, India\nPython developer"
+    anonymized, _ = ResumeAnonymizer.redact_pii(text)
+    for item in ["98765", "43210", "Vadodara", "Gujarat", "India"]:
+        assert item not in anonymized
+    assert "Python developer" in anonymized
+
+
+def test_location_redaction_keeps_skills_and_other_lines():
+    text = "Asha Verma\nSkills: Docker, CI and Python, AI\nBuilt REST APIs\nAustin, TX"
+    anonymized, _ = ResumeAnonymizer.redact_pii(text)
+    assert "Austin" not in anonymized
+    for kept in ["Docker, CI", "Python, AI", "Built REST APIs"]:
+        assert kept in anonymized
+
+
 def test_gemini_never_sees_pii_in_blind_mode(client, fake_gemini):
     r = client.post("/api/screen", data={"resume_text": RESUME, "job_description": "Cloud architect, AWS", "blind_mode": "true"})
     assert r.status_code == 200

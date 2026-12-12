@@ -21,14 +21,30 @@ class ResumeAnonymizer:
 
     EMAIL_PATTERN = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
     PHONE_PATTERNS = [
+        r"(?:\+?91[-.\s]?)?\b[6-9]\d{4}[-.\s]?\d{5}\b",  # Indian mobiles, often written 98765 43210
         r"(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b",
         r"\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b",
         r"\b\+?\d{10,13}\b",
     ]
     LINKEDIN_PATTERN = r"(?:https?://)?(?:www\.)?linkedin\.com/in/[A-Za-z0-9_-]+"
     GITHUB_PATTERN = r"(?:https?://)?(?:www\.)?github\.com/[A-Za-z0-9_-]+"
-    # Common location patterns: "San Francisco, CA" / "Austin, TX" / "London, UK"
-    LOCATION_PATTERN = r"\b[A-Z][a-zA-Z\s]+,\s*(?:[A-Z]{2}|USA|UK|India|Canada|Germany|France)\b"
+    # "City, Region" on one line: "San Francisco, CA" / "London, UK" / "Vadodara, Gujarat".
+    # Regions are listed by name so that skills such as "Docker, CI" or "Python, AI" are never removed.
+    US_STATES = (
+        "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|"
+        "NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
+    )
+    INDIAN_STATES = (
+        "Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal Pradesh|Jharkhand|"
+        "Karnataka|Kerala|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|"
+        "Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal|Delhi|New Delhi|Chandigarh|"
+        "Puducherry|Jammu and Kashmir|Ladakh"
+    )
+    COUNTRIES = "USA|UK|India|Canada|Germany|France"
+    LOCATION_PATTERN = (
+        r"\b[A-Z][a-zA-Z.'-]*(?:[ \t]+[A-Z][a-zA-Z.'-]*){0,2},[ \t]*"
+        rf"(?:{US_STATES}|{INDIAN_STATES}|{COUNTRIES})\b(?:,[ \t]*(?:{COUNTRIES})\b)?"
+    )
 
     @classmethod
     def redact_pii(cls, raw_text: str, candidate_name: Optional[str] = None) -> Tuple[str, Dict[str, Optional[str]]]:

@@ -427,6 +427,38 @@
       gap: 0.6rem;
     }
 
+    /* One-click sample */
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .sample-btn {
+      background: transparent;
+      color: var(--accent-amber);
+      border: 1px solid var(--accent-amber);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1rem;
+      min-height: 44px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sample-btn:hover { background: rgba(229, 162, 60, 0.1); }
+    .sample-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
     /* Screen Candidate Button */
     .screen-action-btn {
       width: 100%;
@@ -875,6 +907,12 @@
       <p>Automated resume extraction and job description matching with per-skill breakdown, 1–10 fit scoring, and justification.</p>
     </header>
 
+    <!-- One-click sample -->
+    <div class="sample-bar">
+      <span>New here? Run a made-up resume against a sample job. Please don't upload real candidates' resumes to this demo.</span>
+      <button type="button" class="sample-btn" id="sample-btn" onclick="runSample()">Try a sample</button>
+    </div>
+
     <!-- Ingestion Grid -->
     <div class="grid">
       <!-- Resume Upload Card -->
@@ -931,7 +969,7 @@
           </label>
           <div class="blind-toggle-text">
             <span class="blind-title">🛡️ Blind Screening Mode</span>
-            <span class="blind-desc">Redacts candidate name, contact info, and URLs before LLM scoring to eliminate identity bias.</span>
+            <span class="blind-desc">Hides the name, contact details and profile links before the AI scores the resume, to reduce bias.</span>
           </div>
         </div>
 
@@ -1123,6 +1161,44 @@
       showToast(`Selected document: ${file.name}`, 'info');
     }
 
+    // Fictional candidate and job, so a visitor can see a full result in one click.
+    const SAMPLE_RESUME = `Asha Verma
+asha.verma@example.com | +91 98765 43210 | Pune, Maharashtra
+
+SUMMARY
+Backend developer with 2 years of experience building REST APIs in Python.
+
+SKILLS
+Python, FastAPI, PostgreSQL, Git, pytest, REST APIs
+
+EXPERIENCE
+Backend Developer, Example Software (2024 - 2026)
+- Built and maintained 12 REST endpoints in FastAPI used by a web and a mobile app.
+- Designed PostgreSQL tables and wrote the queries behind a reporting page.
+- Added pytest tests that run on every pull request.
+
+EDUCATION
+B.Tech in Computer Science, 2024`;
+    const SAMPLE_JD = `Job title: Python Backend Developer
+
+We are looking for a developer with 1 to 3 years of experience.
+
+Requirements:
+- Python and FastAPI or Flask
+- SQL databases (PostgreSQL preferred)
+- REST API design
+- Automated testing
+- Docker and basic AWS`;
+
+    function runSample() {
+      selectedFile = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('drop-label').textContent = 'Click or Drop Resume (PDF / TXT)';
+      document.getElementById('resume-text').value = SAMPLE_RESUME;
+      document.getElementById('jd-text').value = SAMPLE_JD;
+      return runScreening();
+    }
+
     async function runScreening() {
       const jd = document.getElementById('jd-text').value.trim();
       const resumeText = document.getElementById('resume-text').value.trim();
@@ -1140,6 +1216,7 @@
       }
 
       btn.disabled = true;
+      document.getElementById('sample-btn').disabled = true;
       btn.innerHTML = `<span class="spinner-disc"></span><span>${blindMode ? 'Redacting PII & Evaluating...' : 'Evaluating Candidate...'}</span>`;
       scanner.style.display = 'block';
 
@@ -1172,6 +1249,7 @@
         showToast(`Evaluation error: ${err.message}`, 'error');
       } finally {
         btn.disabled = false;
+        document.getElementById('sample-btn').disabled = false;
         btn.innerHTML = `<span>⚡</span><span>Evaluate Candidate Fit</span>`;
         scanner.style.display = 'none';
       }
