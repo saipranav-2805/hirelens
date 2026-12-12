@@ -61,7 +61,7 @@ Post-processing in code ........... clamp score, recompute shortlist and verdict
 | PDF parsing | pdfplumber with pypdf fallback |
 | Storage | SQLite: per-browser-session history, contact details never stored |
 | Frontend | A single HTML file (no build step) |
-| Quality | pytest (70 tests, no network), ruff, mypy, pip-audit, GitHub Actions CI |
+| Quality | pytest (72 tests, no network), ruff, mypy, pip-audit, GitHub Actions CI |
 | Hosting | Render (free plan) |
 
 ## Screenshots
@@ -91,7 +91,7 @@ All settings are in [`.env.example`](.env.example): model, threshold, timeouts a
 ## Tests and benchmark
 
 ```bash
-pytest -q                              # 70 tests; Gemini is faked, so no key or network needed
+pytest -q                              # 72 tests; Gemini is faked, so no key or network needed
 ruff check . && mypy                   # lint and type-check
 python evaluation/run_eval.py --repeat 2   # live benchmark, needs GEMINI_API_KEY (about 6 min on the free tier)
 ```
@@ -136,5 +136,9 @@ app/
 evaluation/               25-case dataset, benchmark runner, raw results
 docs/benchmarks.md        Benchmark method and results
 static/index.html         Web UI
-tests/                    70 automated tests
+tests/                    72 automated tests
 ```
+
+## Credits
+
+Built and owned by [Sai Pranav](https://github.com/saipranav-2805), with [Claude](https://claude.com) used as an AI assistant for research, parts of the code, tests and documentation.
