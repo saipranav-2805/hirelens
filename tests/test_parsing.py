@@ -2,6 +2,7 @@
 
 import io
 
+import pdfplumber
 import pytest
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
@@ -75,6 +76,22 @@ def test_pdf_without_text_is_reported_as_scanned():
 def test_corrupted_pdf_raises_typed_error():
     with pytest.raises((CorruptedFileError, ParsingError)):
         extract_text_from_file(b"%PDF-1.4\nbroken content", "resume.pdf")
+
+
+def test_fallback_does_not_duplicate_pages_already_read(monkeypatch):
+    """pdfplumber reads page 1 and then fails: pypdf must start again from a clean slate."""
+    pdf = make_pdf([[(72, 750, "Alice Johnson")], [(72, 750, "Python, FastAPI")]])
+    real_extract = pdfplumber.page.Page.extract_text
+
+    def fail_on_page_two(page, **kwargs):
+        if page.page_number == 2:
+            raise RuntimeError("damaged page")
+        return real_extract(page, **kwargs)
+
+    monkeypatch.setattr(pdfplumber.page.Page, "extract_text", fail_on_page_two)
+    text = extract_text_from_pdf_stream(pdf)
+    assert text.count("Alice Johnson") == 1
+    assert "Python, FastAPI" in text
 
 
 def test_unsupported_extension_raises():

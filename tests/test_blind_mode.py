@@ -45,6 +45,12 @@ def test_location_redaction_keeps_skills_and_other_lines():
         assert kept in anonymized
 
 
+def test_location_redaction_tells_microsoft_from_mississippi():
+    anonymized, _ = ResumeAnonymizer.redact_pii("Asha Verma\nOxford, MS 38655\nSkills: Java, MS Office and Python, MS SQL Server")
+    assert "Oxford" not in anonymized
+    assert "Java, MS Office" in anonymized and "Python, MS SQL Server" in anonymized
+
+
 def test_gemini_never_sees_pii_in_blind_mode(client, fake_gemini):
     r = client.post("/api/screen", data={"resume_text": RESUME, "job_description": "Cloud architect, AWS", "blind_mode": "true"})
     assert r.status_code == 200

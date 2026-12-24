@@ -30,9 +30,12 @@ class ResumeAnonymizer:
     GITHUB_PATTERN = r"(?:https?://)?(?:www\.)?github\.com/[A-Za-z0-9_-]+"
     # "City, Region" on one line: "San Francisco, CA" / "London, UK" / "Vadodara, Gujarat".
     # Regions are listed by name so that skills such as "Docker, CI" or "Python, AI" are never removed.
+    # "MS" is Mississippi unless a Microsoft product follows ("Java, MS Office").
+    MICROSOFT = r"[ \t]+(?:Access|Azure|Dynamics|Excel|Office|Outlook|PowerPoint|Project|SQL|Teams|Visio|Word)\b"
     US_STATES = (
-        "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|"
-        "NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
+        "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MO|MT|NE|NV|NH|NJ|NM|NY|"
+        "NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|"
+        rf"MS(?!{MICROSOFT})"
     )
     INDIAN_STATES = (
         "Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal Pradesh|Jharkhand|"

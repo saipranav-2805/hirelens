@@ -79,7 +79,8 @@ def extract_text_from_pdf_stream(pdf_file: Union[BinaryIO, bytes]) -> str:
                 if page_text:
                     extracted_pages.append(page_text)
     except Exception as e:
-        # Fallback attempt: pypdf
+        # Fallback attempt: pypdf re-reads the whole file, so drop any pages already collected
+        extracted_pages.clear()
         try:
             file_stream.seek(0)
             reader = pypdf.PdfReader(file_stream)
