@@ -46,6 +46,49 @@ class ResumeAnonymizer:
         rf"(?:{US_STATES}|{INDIAN_STATES}|{COUNTRIES})\b(?:,[ \t]*(?:{COUNTRIES})\b)?"
     )
 
+    # Lines containing these are section headings or contact labels, never the name.
+    HEADING_WORDS = frozenset(
+        "resume curriculum vitae cv biodata profile summary objective contact details personal information "
+        "portfolio education experience skills projects about phone email mobile address linkedin github".split()
+    )
+    # Job-title words. A few are also surnames, so the email address can overrule these.
+    JOB_WORDS = frozenset(
+        "engineer developer analyst manager designer intern student consultant scientist architect "
+        "specialist administrator graduate fresher senior junior software frontend backend fullstack "
+        "full stack web data devops cloud".split()
+    )
+    NAME_SEARCH_LINES = 6
+
+    @classmethod
+    def _find_name(cls, text: str, email: Optional[str]) -> Optional[str]:
+        """Picks the candidate's name from the top of the resume.
+
+        Headings ("Curriculum Vitae") and job titles are skipped. A line that shares a word
+        with the email address wins; otherwise the first name-like line is used.
+        """
+        handle = re.sub(r"[^a-z]", "", (email or "").split("@")[0].lower())
+        fallback = None
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        for line in lines[: cls.NAME_SEARCH_LINES]:
+            # Drop "(he/him)" and already-redacted contact details that share the name's line.
+            line = re.sub(r"\([^)]*\)", "", re.sub(r"\[[A-Z_]+\]", "|", line))
+            parts = [p.strip() for p in re.split(r"[|\u2022,]|\s[-\u2013\u2014]\s", line)]
+            head = next((p for p in parts if p), "")
+            words = head.split()
+            if not 1 <= len(words) <= 6 or not 2 < len(head) <= 50:
+                continue
+            if any(ch.isdigit() or ch in "@/:" for ch in head):
+                continue
+            plain = [word.strip(".-").lower() for word in words]
+            if cls.HEADING_WORDS.intersection(plain):
+                continue
+            in_email = any(len(w) > 2 and w in handle for w in plain if w not in cls.JOB_WORDS)
+            if in_email:
+                return " ".join(words)
+            if fallback is None and not cls.JOB_WORDS.intersection(plain):
+                fallback = " ".join(words)
+        return fallback
+
     @classmethod
     def redact_pii(cls, raw_text: str, candidate_name: Optional[str] = None) -> Tuple[str, Dict[str, Optional[str]]]:
         """Redacts candidate PII and returns the anonymized text along with preserved metadata.
@@ -80,12 +123,8 @@ class ResumeAnonymizer:
         # 5. Redact Candidate Name
         name_to_redact = candidate_name
         if not name_to_redact:
-            lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
-            if lines:
-                first_line = re.sub(r"\s+", " ", re.sub(r"[|•].*", "", lines[0])).strip()
-                if 2 < len(first_line) <= 50 and not any(kw in first_line.upper() for kw in ["RESUME", "CV", "CURRICULUM"]):
-                    name_to_redact = first_line
-                    identities["candidate_name"] = name_to_redact
+            name_to_redact = cls._find_name(anonymized, identities["email"])
+            identities["candidate_name"] = name_to_redact
 
         if name_to_redact:
             name_parts = [p.strip() for p in name_to_redact.split() if len(p.strip()) > 2]
