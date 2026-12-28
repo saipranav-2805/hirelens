@@ -1,5 +1,7 @@
 """Blind screening: PII is redacted before any text reaches Gemini."""
 
+import pytest
+
 from app.parsing.anonymizer import ResumeAnonymizer
 
 RESUME = (
@@ -35,6 +37,24 @@ def test_anonymizer_redacts_indian_phone_and_location():
     for item in ["98765", "43210", "Vadodara", "Gujarat", "India"]:
         assert item not in anonymized
     assert "Python developer" in anonymized
+
+
+@pytest.mark.parametrize(
+    "top",
+    ["Curriculum Vitae\nRavi Kumar", "Software Engineer\nRavi Kumar", "Ravi Kumar +91 98765 43210", "Ravi Kumar (he/him)"],
+)
+def test_name_is_found_below_headings_and_beside_contact_details(top):
+    text = f"{top}\nravi.kumar@example.com\nSoftware Engineer who built APIs."
+    anonymized, identities = ResumeAnonymizer.redact_pii(text)
+    assert identities["candidate_name"] == "Ravi Kumar"
+    assert "Ravi" not in anonymized and "Kumar" not in anonymized
+    assert "Software Engineer who built APIs." in anonymized
+
+
+def test_surname_that_is_also_a_job_word_is_still_hidden():
+    anonymized, identities = ResumeAnonymizer.redact_pii("Farokh Engineer\nfarokh@example.com\nPython developer")
+    assert identities["candidate_name"] == "Farokh Engineer"
+    assert "Farokh" not in anonymized and "Python developer" in anonymized
 
 
 def test_location_redaction_keeps_skills_and_other_lines():
